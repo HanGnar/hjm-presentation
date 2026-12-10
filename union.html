@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     var g = d.querySelector('.hero .hg-un-glow'); if (g) return g;
     var h = d.querySelector('.hero'); if (!h) return null;
     if (!d.getElementById('hg-un-css')) { var st = d.createElement('style'); st.id = 'hg-un-css'; st.textContent = GLOW_CSS; d.head.appendChild(st); }
-    g = d.createElement('div'); g.className = 'hg-un-glow'; g.setAttribute('aria-hidden', 'true'); g.appendChild(d.createElement('i'));   // i = 말할 때만 진해지는 파란 가운데 h.insertBefore(g, h.firstChild); return g;
+    g = d.createElement('div'); g.className = 'hg-un-glow'; g.setAttribute('aria-hidden', 'true'); g.appendChild(d.createElement('i')); h.insertBefore(g, h.firstChild); return g;   // i = 말할 때만 진해지는 파란 가운데
   }
   function fill(t) {   // 사이트 검색창에 글을 넣고 input 이벤트를 보냄(보내기 버튼 · 허기 듣는 중 상태가 사이트 방식 그대로 바뀜)
     var I = input(); if (!I) return;
