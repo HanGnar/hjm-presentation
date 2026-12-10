@@ -8,27 +8,27 @@
 <style>
 html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
 #site{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#FBFBFD}
-#ls{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px) scale(.96);opacity:0;pointer-events:none;z-index:5;
-  display:flex;align-items:center;gap:14px;padding:14px 24px 14px 20px;border-radius:999px;
-  background:rgba(255,255,255,.80);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.70),0 0 0 1px rgba(0,0,0,.06),0 12px 30px -12px rgba(0,0,0,.28);
-  font:500 17px/1.5 Pretendard,"Apple SD Gothic Neo",-apple-system,sans-serif;letter-spacing:-.012em;color:#1D1D1F;
-  transition:opacity .24s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.34,1.56,.64,1)}
-#ls.on{opacity:1;transform:translate(-50%,0) scale(1)}
-#ls .bars{display:flex;align-items:center;gap:4px;height:24px}
-#ls .bars i{display:block;width:4px;height:6px;border-radius:2px;background:#1D1D1F;transition:height .08s linear}
-#ls.idle .bars i{animation:hg-breathe 1.2s ease-in-out infinite}
-#ls.idle .bars i:nth-child(2){animation-delay:.12s}#ls.idle .bars i:nth-child(3){animation-delay:.24s}#ls.idle .bars i:nth-child(4){animation-delay:.36s}#ls.idle .bars i:nth-child(5){animation-delay:.48s}
-@keyframes hg-breathe{0%,100%{height:6px}50%{height:14px}}
-@media (prefers-color-scheme:dark){#ls{background:rgba(44,44,48,.72);color:#F5F5F7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px -12px rgba(0,0,0,.5)}#ls .bars i{background:#F5F5F7}}
-@media (prefers-reduced-motion:reduce){#ls,#ls .bars i{transition:none;animation:none}}
+/* 12-10 사용자 "듣고 있어요는 저렇게 하지 말고 에고라이트 UI처럼 바깥 테두리에 그라데이션": 화면 가장자리를 도는 하늘색 그라데이션 테두리 + 안쪽으로 번지는 빛, 목소리 크기(--v)만큼 진해짐 */
+@property --a{syntax:'<angle>';inherits:true;initial-value:0deg}
+#ls{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;--v:0;transition:opacity .42s cubic-bezier(.22,1,.36,1);animation:hg-spin 4s linear infinite}
+#ls.on{opacity:1}
+#ls b{position:absolute;inset:0}
+#ls i{position:absolute;inset:0;
+  background:conic-gradient(from var(--a),#4285F4,#8AB4F8,#CFE0FA,#6FA3F7,#A8C8FB,#4285F4);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor}
+#ls .line i{padding:calc(3px + var(--v) * 3px)}
+#ls .glow{filter:blur(calc(24px + var(--v) * 16px));opacity:calc(.8 + var(--v) * .2)}   /* 흐림은 바깥 묶음에 걸어 테두리 안쪽으로 부드럽게 번짐 */
+#ls .glow i{padding:calc(20px + var(--v) * 24px)}
+@keyframes hg-spin{to{--a:360deg}}
+@media (prefers-reduced-motion:reduce){#ls{animation:none;transition:none}}
 </style></head><body>
 <iframe id="site" src="/portfolio/v9/" allow="microphone; autoplay; clipboard-write" title="헝그리한정민 포트폴리오"></iframe>
-<div id="ls" role="status" aria-live="polite"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="lsT">듣고 있어요</span></div>
+<div id="ls" role="status" aria-label="듣고 있어요"><b class="glow"><i></i></b><b class="line"><i></i></b></div>
 <script>
 (function () {
   'use strict';
-  var F = document.getElementById('site'), LS = document.getElementById('ls'), LT = document.getElementById('lsT'), BARS = LS.querySelectorAll('.bars i');
+  var F = document.getElementById('site'), LS = document.getElementById('ls'), V = 0;
   var LINE = '안녕, 헝그리한정민에 대해 소개해줘';   // 마이크가 안 될 때 T로 타이핑하는 문장
   var SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, listening = false, finalT = '', sendT = 0, stream = null, raf = 0, an = null, ac = null;
@@ -45,23 +45,21 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     var f = form(), I = input(); if (!f || !I || !I.value.trim()) return;
     if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new (W().Event)('submit', { bubbles: true, cancelable: true }));
   }
-  function ui(on, text) { LT.textContent = text || '듣고 있어요'; LS.classList.toggle('on', on); }
+  function ui(on) { LS.classList.toggle('on', on); }
 
   /* 목소리 크기에 맞춰 막대가 움직임(마이크를 못 열면 숨 쉬듯 움직임) */
   function meterOn() {
-    LS.classList.add('idle');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
       if (!listening) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = s; ac = new (window.AudioContext || window.webkitAudioContext)();
       an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(s).connect(an);
-      var buf = new Uint8Array(an.frequencyBinCount); LS.classList.remove('idle');
+      var buf = new Uint8Array(an.frequencyBinCount);
       (function loop() {
         an.getByteFrequencyData(buf);
-        for (var i = 0; i < BARS.length; i++) {
-          var a = 0, n = 0; for (var j = 2 + i * 6; j < 8 + i * 6; j++) { a += buf[j]; n++; }
-          var v = a / n / 255; BARS[i].style.height = Math.round(6 + Math.min(1, v * 1.6) * 18) + 'px';
-        }
+        var a = 0; for (var j = 2; j < 40; j++) a += buf[j];
+        var t = Math.min(1, a / 38 / 255 * 2.2); V += (t - V) * (t > V ? .35 : .08);   // 말하면 빨리 진해지고 천천히 옅어짐
+        LS.style.setProperty('--v', V.toFixed(3));
         raf = requestAnimationFrame(loop);
       })();
     }).catch(function () {});
@@ -70,7 +68,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     cancelAnimationFrame(raf); raf = 0;
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
     if (ac) try { ac.close(); } catch (e) {} ac = null; an = null;
-    LS.classList.remove('idle'); for (var i = 0; i < BARS.length; i++) BARS[i].style.height = '';
+    V = 0; LS.style.setProperty('--v', '0');
   }
 
   function stop() { if (rec) try { rec.stop(); } catch (e) {} }
@@ -88,7 +86,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     rec.onerror = function () {};
     rec.onend = function () {
       listening = false; meterOff(); rec = null;
-      if (finalT.trim()) { ui(true, '알겠어요'); sendT = setTimeout(function () { ui(false); send(); }, 700); }
+      if (finalT.trim()) { ui(false); sendT = setTimeout(send, 700); }
       else ui(false);
     };
     try { rec.start(); } catch (e) { listening = false; ui(false); }
