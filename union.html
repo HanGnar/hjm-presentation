@@ -133,7 +133,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     PT.classList.add('on'); setTimeout(function () { try { PT.focus(); PT.contentWindow.focus(); } catch (e) {} }, 300);
   }
   function ptClose() { PT.classList.remove('on'); try { F.focus(); F.contentWindow.focus(); } catch (e) {} }
-  PT.addEventListener('load', function () { try { PT.contentDocument.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); ptClose(); } }); } catch (e) {} });
+  PT.addEventListener('load', function () { try { PT.contentWindow.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ptClose(); } }, true); } catch (e) {} });   // 발표 웹이 키를 먼저 막아도 받게 창 단계(capture)에서
 
   function restart() { clear(); tourId++; ptClose(); run = false; cancelAnimationFrame(raf); F.src = '/portfolio/v9/?r=' + Date.now(); }
 
