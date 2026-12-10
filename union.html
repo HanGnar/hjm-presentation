@@ -56,7 +56,8 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   function scenario() {
     if (run || !input()) return; run = true; clear();
     try { var w = W(); if (w && w.speechSynthesis) w.speechSynthesis.cancel(); } catch (e) {}
-    fill(''); LS.classList.add('on'); cancelAnimationFrame(raf); V = 0; tick();
+    if (input().value) fill('');   // 비어 있을 때 input을 보내면 사이트 추천 목록이 열려서, 글이 있을 때만 비움
+    LS.classList.add('on'); cancelAnimationFrame(raf); V = 0; tick();
     var words = LINE.split(' '), t = 900, shown = '';
     words.forEach(function (w, i) {
       var chars = w.length, dur = 170 + chars * 115;   // 낱말 길이만큼 말하는 시간
