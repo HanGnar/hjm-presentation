@@ -84,18 +84,23 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   }
   document.addEventListener('keydown', key);
 
-  /* 사이트가 열릴 때마다: 사이트 마이크 버튼을 시나리오 시작으로 바꾸고, 키를 사이트 안에서도 받음 */
-  F.addEventListener('load', function () {
-    var d = D(); if (!d) return;
+  /* 사이트 문서가 생기는 즉시(다 열릴 때까지 기다리지 않음): 사이트 마이크 버튼을 시나리오 시작으로 바꾸고, 키를 사이트 안에서도 받음 */
+  function hook() {
+    var d = D(); if (!d || d.__hgUnion || d.readyState === 'loading' && !d.body) return;
+    d.__hgUnion = true;
     d.addEventListener('keydown', key);
     d.addEventListener('click', function (e) {
       var m = e.target && e.target.closest && e.target.closest('#mic');
       if (!m) return; e.preventDefault(); e.stopImmediatePropagation(); scenario();
     }, true);
-  });
+  }
+  setInterval(hook, 250); F.addEventListener('load', hook);
+  /* 사이트 쪽 검색창이 아직 없으면 생길 때 바로 시작 */
+  var want = 0;
+  var _sc = scenario; scenario = function () { if (input()) return _sc(); clearInterval(want); want = setInterval(function () { if (input()) { clearInterval(want); _sc(); } }, 200); };
 
   /* 유료 TTS 연결 자리(구매 뒤): 허기 답을 자연스러운 목소리로 읽음. 지금은 쓰지 않음 */
-  window.HG_UNION = { play: scenario, restart: restart };
+  window.HG_UNION = { play: function () { scenario(); }, restart: restart };
 })();
 </script>
 </body></html>
