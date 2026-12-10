@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>헝그리한정민 연합 발표</title>
-<!-- 12-10 연합 발표용(HPP): 실제 포트폴리오(같은 주소 /portfolio/v9/)를 화면 가득 띄우고, 마이크로 들은 말을 사이트 검색창에 써 넣어 바로 보낸다.
+<!-- 12-10 연합 발표용(HPP): 실제 포트폴리오(같은 주소 /portfolio/v9/)를 화면 가득 띄우고, 시나리오대로 마이크가 켜지고 말한 문장이 검색창에 써진 뒤 보낸다.
+     12-10 사용자 "기능 실행보다는 그냥 시나리오대로 해준다고 생각하면 돼, 마이크 켜지고 말하고": 실제 받아쓰기 없이 정해진 문장을 말하는 속도로 보여 줌.
      사이트 코드는 고치지 않는다(같은 출처라 발표 페이지가 검색창에 글을 넣고 보내기만 함).
-     발표자 키: M 또는 사이트 마이크 버튼 = 듣기 시작/멈춤 · T = 마이크가 안 될 때 준비한 문장을 타이핑 · R = 사이트 처음부터(인트로 다시)
+     발표자 키: M · Space 또는 사이트 마이크 버튼 = 시나리오 시작 · R = 사이트 처음부터(인트로 다시)
      자연스러운 목소리(유료 TTS)는 구매 뒤 speak()에 연결 예정 -->
 <style>
 html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
@@ -28,16 +29,15 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
 <script>
 (function () {
   'use strict';
-  var F = document.getElementById('site'), LS = document.getElementById('ls'), V = 0;
-  var LINE = '안녕, 헝그리한정민에 대해 소개해줘';   // 마이크가 안 될 때 T로 타이핑하는 문장
-  var SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var rec = null, listening = false, finalT = '', sendT = 0, stream = null, raf = 0, an = null, ac = null;
+  var F = document.getElementById('site'), LS = document.getElementById('ls');
+  var LINE = '안녕, 헝그리한정민에 대해 소개해줘';
+  var run = false, T = [];
 
   function W() { try { return F.contentWindow; } catch (e) { return null; } }
   function D() { try { return F.contentDocument; } catch (e) { return null; } }
   function input() { var d = D(); return d && d.getElementById('ask-input'); }
   function form() { var d = D(); return d && d.getElementById('ask-form'); }
-  function fill(t) {   // 사이트 검색창에 글을 넣고, 사이트가 글 입력으로 알아채게 input 이벤트를 보냄(보내기 버튼 · 허기 듣는 중 상태가 사이트 방식 그대로 바뀜)
+  function fill(t) {   // 사이트 검색창에 글을 넣고 input 이벤트를 보냄(보내기 버튼 · 허기 듣는 중 상태가 사이트 방식 그대로 바뀜)
     var I = input(); if (!I) return;
     I.value = t; I.dispatchEvent(new (W().Event)('input', { bubbles: true }));
   }
@@ -45,86 +45,56 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     var f = form(), I = input(); if (!f || !I || !I.value.trim()) return;
     if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new (W().Event)('submit', { bubbles: true, cancelable: true }));
   }
-  function ui(on) { LS.classList.toggle('on', on); }
+  function at(ms, fn) { T.push(setTimeout(fn, ms)); }
+  function clear() { T.forEach(clearTimeout); T = []; }
 
-  /* 목소리 크기에 맞춰 막대가 움직임(마이크를 못 열면 숨 쉬듯 움직임) */
-  function meterOn() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
-      if (!listening) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
-      stream = s; ac = new (window.AudioContext || window.webkitAudioContext)();
-      an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(s).connect(an);
-      var buf = new Uint8Array(an.frequencyBinCount);
-      (function loop() {
-        an.getByteFrequencyData(buf);
-        var a = 0; for (var j = 2; j < 40; j++) a += buf[j];
-        var t = Math.min(1, a / 38 / 255 * 2.2); V += (t - V) * (t > V ? .35 : .08);   // 말하면 빨리 진해지고 천천히 옅어짐
-        LS.style.setProperty('--v', V.toFixed(3));
-        raf = requestAnimationFrame(loop);
-      })();
-    }).catch(function () {});
-  }
-  function meterOff() {
-    cancelAnimationFrame(raf); raf = 0;
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null;
-    if (ac) try { ac.close(); } catch (e) {} ac = null; an = null;
-    V = 0; LS.style.setProperty('--v', '0');
-  }
+  /* 목소리 크기 흉내: 말하는 동안 테두리가 낱말마다 부풀었다 가라앉음 */
+  var V = 0, goal = 0, raf = 0;
+  function tick() { V += (goal - V) * (goal > V ? .3 : .07); LS.style.setProperty('--v', V.toFixed(3)); raf = requestAnimationFrame(tick); }
 
-  function stop() { if (rec) try { rec.stop(); } catch (e) {} }
-  function start() {
-    if (listening) { stop(); return; }
-    if (!SRc) { typeLine(); return; }   // 받아쓰기를 못 하는 브라우저면 준비한 문장으로
+  /* 시나리오: 마이크 켜짐 → (0.9초) 말하기 시작, 낱말이 받아쓰기처럼 차례로 써짐 → 말 끝 → 테두리 꺼짐 → 보냄 */
+  function scenario() {
+    if (run || !input()) return; run = true; clear();
     try { var w = W(); if (w && w.speechSynthesis) w.speechSynthesis.cancel(); } catch (e) {}
-    clearTimeout(sendT); finalT = '';
-    rec = new SRc(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false;
-    rec.onstart = function () { listening = true; ui(true); fill(''); meterOn(); };
-    rec.onresult = function (e) {
-      var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-      fill(t); finalT = t;
-    };
-    rec.onerror = function () {};
-    rec.onend = function () {
-      listening = false; meterOff(); rec = null;
-      if (finalT.trim()) { ui(false); sendT = setTimeout(send, 700); }
-      else ui(false);
-    };
-    try { rec.start(); } catch (e) { listening = false; ui(false); }
+    fill(''); LS.classList.add('on'); cancelAnimationFrame(raf); V = 0; tick();
+    var words = LINE.split(' '), t = 900, shown = '';
+    words.forEach(function (w, i) {
+      var chars = w.length, dur = 170 + chars * 115;   // 낱말 길이만큼 말하는 시간
+      at(t, function () { goal = .55 + Math.random() * .45; });
+      for (var k = 1; k <= chars; k++) (function (k, base) {   // 받아쓰기처럼 낱말 안에서 두세 글자씩 붙음
+        if (k % 2 && k !== chars) return;
+        at(t + dur * k / chars, function () { fill(base + w.slice(0, k)); });
+      })(k, shown);
+      at(t + dur - 40, function () { goal = .12; });
+      shown += w + (i < words.length - 1 ? ' ' : ''); t += dur + 140;
+    });
+    at(t + 200, function () { goal = 0; });
+    at(t + 700, function () { LS.classList.remove('on'); });
+    at(t + 1300, function () { cancelAnimationFrame(raf); send(); run = false; });
   }
-  /* 마이크가 안 될 때: 준비한 문장을 사람이 치듯 검색창에 쓰고 보냄 */
-  function typeLine() {
-    if (!input()) return; clearTimeout(sendT); var i = 0;
-    (function step() {
-      fill(LINE.slice(0, ++i));
-      if (i < LINE.length) sendT = setTimeout(step, 70 + Math.random() * 60);
-      else sendT = setTimeout(send, 600);
-    })();
-  }
+  function restart() { clear(); run = false; LS.classList.remove('on'); F.src = '/portfolio/v9/?r=' + Date.now(); }
 
   function key(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var k = (e.key || '').toLowerCase(), tgt = e.target, typing = tgt && (tgt.isContentEditable || /^(input|textarea)$/i.test(tgt.tagName));
-    if (typing && tgt !== input()) return;
-    if (typing && tgt === input() && k !== 'escape') return;   // 검색창에 직접 칠 때는 키를 가로채지 않음
-    if (k === 'm' || k === 'ㅡ') { e.preventDefault(); start(); }
-    else if (k === 't' || k === 'ㅅ') { e.preventDefault(); typeLine(); }
-    else if (k === 'r' || k === 'ㄱ') { e.preventDefault(); F.src = '/portfolio/v9/?r=' + Date.now(); }
-    else if (k === 'escape' && listening) { stop(); }
+    var k = (e.key || '').toLowerCase(), tgt = e.target;
+    if (tgt && (tgt.isContentEditable || /^(input|textarea)$/i.test(tgt.tagName))) return;   // 검색창에 직접 칠 때는 키를 가로채지 않음
+    if (k === 'm' || k === 'ㅡ' || k === ' ') { e.preventDefault(); scenario(); }
+    else if (k === 'r' || k === 'ㄱ') { e.preventDefault(); restart(); }
   }
   document.addEventListener('keydown', key);
 
-  /* 사이트가 열릴 때마다: 사이트 마이크 버튼을 이 페이지의 듣기로 바꾸고, 키를 사이트 안에서도 받음 */
+  /* 사이트가 열릴 때마다: 사이트 마이크 버튼을 시나리오 시작으로 바꾸고, 키를 사이트 안에서도 받음 */
   F.addEventListener('load', function () {
     var d = D(); if (!d) return;
     d.addEventListener('keydown', key);
     d.addEventListener('click', function (e) {
       var m = e.target && e.target.closest && e.target.closest('#mic');
-      if (!m) return; e.preventDefault(); e.stopImmediatePropagation(); start();
+      if (!m) return; e.preventDefault(); e.stopImmediatePropagation(); scenario();
     }, true);
   });
 
-  /* 유료 TTS 연결 자리(구매 뒤): 답 글을 받아 자연스러운 목소리로 읽음. 지금은 쓰지 않음 */
-  window.HG_UNION = { listen: start, type: typeLine, restart: function () { F.src = '/portfolio/v9/?r=' + Date.now(); }, fill: fill, send: send };
+  /* 유료 TTS 연결 자리(구매 뒤): 허기 답을 자연스러운 목소리로 읽음. 지금은 쓰지 않음 */
+  window.HG_UNION = { play: scenario, restart: restart };
 })();
 </script>
 </body></html>
