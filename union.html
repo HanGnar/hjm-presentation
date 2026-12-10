@@ -94,10 +94,49 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   }
   document.addEventListener('keydown', key);
 
+  /* 12-10 사용자 "연합 발표용 웹은 이 대답을 고정으로 하자, 실제 웹은 반영 아니야": 이 페이지 안에서만, 소개 질문이 보내지면 서버 대신
+     정해진 답을 사이트가 받는 형식(text/event-stream: p 조각 → a 최종)으로 흘려보냄. 프로필 카드 · 다음 질문 버튼은 평소 소개 답과 같게. 실제 사이트 · 서버는 그대로 */
+  var ANSWER = [
+    { t: '안녕하세요, 저는 한정민 님의 포트폴리오를 안내하는 AI 가이드 허기예요.', cards: ['about-intro'] },
+    { t: '‘헝그리 한정민’은 더 나은 결과를 찾기 위해 지금의 답에 안주하지 않고 근거를 다시 살피는 태도를 뜻해요.' },
+    { t: '화면보다 먼저 이유를 고민하며, 직접 사용자 문제를 확인하고 검증하는 기획 방식을 코레일톡 UX 개선 프로젝트에서 가장 잘 보여 드리고 있어요.' }
+  ];
+  var NEXT = ['허기는 왜 만들었어요?', '제일 자신 있는 작업은요?', '화면보다 먼저 뭘 봐요?'];
+  function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /헝그리한정민/.test(k) && /소개/.test(k); }
+  function fixedAnswer(w) {
+    var enc = new w.TextEncoder(), evs = [], t = 0;
+    function ev(o, ms) { evs.push([t += ms, 'data: ' + JSON.stringify(o) + '\n\n']); }
+    ev({ p: [] }, 0); ev({ m: 'welcome' }, 120);
+    var done = [];
+    t += 700;   // 생각하는 시간
+    ANSWER.forEach(function (a) {
+      for (var i = 8; i < a.t.length + 8; i += 8) {   // 문장을 여덟 글자씩 흘려 씀
+        var part = done.concat([{ form: 'p', text: a.t.slice(0, i), mood: 'welcome' }]);
+        ev({ p: part }, 70);
+      }
+      done.push({ form: 'p', text: a.t, mood: 'welcome' });
+    });
+    ev({ a: { mood: 'welcome', v: 2, actions: [], next: NEXT, file: null, show: ['profile'],
+      sentences: ANSWER.map(function (a) { var o = { form: 'p', text: a.t, mood: 'welcome' }; if (a.cards) o.cards = a.cards; return o; }) } }, 120);
+    var stream = new w.ReadableStream({ start: function (c) {
+      evs.forEach(function (e) { setTimeout(function () { try { c.enqueue(enc.encode(e[1])); } catch (x) {} }, e[0]); });
+      setTimeout(function () { try { c.close(); } catch (x) {} }, t + 60);
+    } });
+    return w.Promise.resolve(new w.Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } }));
+  }
+  function hookFetch(w) {
+    if (!w || w.__hgFixed || !w.fetch) return; w.__hgFixed = true;
+    var orig = w.fetch;
+    w.fetch = function (u, o) {
+      try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+  }
+
   /* 사이트 문서가 생기는 즉시(다 열릴 때까지 기다리지 않음): 사이트 마이크 버튼을 시나리오 시작으로 바꾸고, 키를 사이트 안에서도 받음 */
   function hook() {
     var d = D(); if (!d || d.__hgUnion || d.readyState === 'loading' && !d.body) return;
-    d.__hgUnion = true;
+    d.__hgUnion = true; hookFetch(W());
     d.addEventListener('keydown', key);
     d.addEventListener('click', function (e) {
       var m = e.target && e.target.closest && e.target.closest('#mic');
