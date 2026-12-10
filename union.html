@@ -29,13 +29,14 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     + 'background:radial-gradient(min(52vw,760px) min(46vh,420px) at 54% 58%,var(--glow) 0%,transparent 100%),radial-gradient(min(30vw,440px) min(26vh,240px) at 54% 58%,var(--glow) 0%,transparent 100%);'
     + 'transform-origin:54% 58%;opacity:0;transition:opacity .42s cubic-bezier(.22,1,.36,1);will-change:transform}'
     + '.hero .hg-un-glow.on{opacity:1}'
+    + '.hero .hg-un-glow i{position:absolute;inset:0;background:radial-gradient(min(26vw,380px) min(24vh,220px) at 54% 58%,rgba(66,133,244,.34) 0%,rgba(66,133,244,.12) 45%,transparent 100%);transform-origin:54% 58%;opacity:0}'
     + '@media (prefers-reduced-motion:reduce){.hero .hg-un-glow{transition:none}}';
   function glow() {
     var d = D(); if (!d) return null;
     var g = d.querySelector('.hero .hg-un-glow'); if (g) return g;
     var h = d.querySelector('.hero'); if (!h) return null;
     if (!d.getElementById('hg-un-css')) { var st = d.createElement('style'); st.id = 'hg-un-css'; st.textContent = GLOW_CSS; d.head.appendChild(st); }
-    g = d.createElement('div'); g.className = 'hg-un-glow'; g.setAttribute('aria-hidden', 'true'); h.insertBefore(g, h.firstChild); return g;
+    g = d.createElement('div'); g.className = 'hg-un-glow'; g.setAttribute('aria-hidden', 'true'); g.appendChild(d.createElement('i'));   // i = 말할 때만 진해지는 파란 가운데 h.insertBefore(g, h.firstChild); return g;
   }
   function fill(t) {   // 사이트 검색창에 글을 넣고 input 이벤트를 보냄(보내기 버튼 · 허기 듣는 중 상태가 사이트 방식 그대로 바뀜)
     var I = input(); if (!I) return;
@@ -53,7 +54,10 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   function tick(now) {
     V += (goal - V) * (goal > V ? .22 : .08);   // 말하면 빨리 퍼지고 천천히 작아짐
     var g = glow(), br = .04 * Math.sin((now - t0) / 420);   // 말 없을 때도 숨 쉬듯 살짝
-    if (g) g.style.transform = 'scale(' + (1 + br + V * .55).toFixed(3) + ')';
+    if (g) {   // 12-10 사용자 "말할 때 뒤에 블루 그라데이션이 움직이는 티가 안 나, 조금 더 티 나게": 퍼지는 폭을 키우고(최대 1.9배), 말하는 크기만큼 진한 파란 가운데가 함께 커지며 보임
+      g.style.transform = 'scale(' + (1 + br + V * .9).toFixed(3) + ')';
+      var c = g.firstChild; if (c) { c.style.opacity = Math.min(1, V * 1.15).toFixed(3); c.style.transform = 'scale(' + (.8 + V * .6).toFixed(3) + ')'; }
+    }
     raf = requestAnimationFrame(tick);
   }
 
@@ -77,7 +81,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     });
     at(t + 200, function () { goal = 0; });
     at(t + 700, function () { var g = glow(); if (g) g.classList.remove('on'); });
-    at(t + 1300, function () { cancelAnimationFrame(raf); var g = glow(); if (g) g.style.transform = ''; send(); run = false; });
+    at(t + 1300, function () { cancelAnimationFrame(raf); var g = glow(); if (g) { g.style.transform = ''; if (g.firstChild) g.firstChild.style.opacity = 0; } send(); run = false; });
   }
   function restart() { clear(); run = false; cancelAnimationFrame(raf); F.src = '/portfolio/v9/?r=' + Date.now(); }
 
