@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>헝그리한정민 소개</title>
+<!-- 12-16 면접 설명용(HPP): 나는 어떤 기획자인지 · 포트폴리오 컨셉 · AI 시대 기획자의 역할(데이터 · 유연함 · 효율) · AI가 없는 한정민 · 지금까지 만든 것.
+     넘기기: Enter · → · Space · 클릭 / 뒤로: ← · Backspace. 사례 장면 오른쪽 화면은 만든 것들을 짧게 돌아가며 보여 줌 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#FBFBFD;--ink:#1D1D1F;--ink2:#6E6E73;--ink3:#8E8E93;--glow:#CFE0FA;--blue:#1F6FEB;--card:#FFFFFF;
+  --ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--ink);
+  font-family:Pretendard,"Pretendard Variable","Apple SD Gothic Neo",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;
+  background:radial-gradient(980px 560px at 54% 58%,var(--glow) 0%,transparent 100%),var(--bg);overflow:hidden}
+.sc{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .32s var(--ease),visibility 0s linear .32s}
+.sc.on{opacity:1;visibility:visible;transition:opacity .32s var(--ease)}
+.f{opacity:0;transition:opacity .6s var(--ease)}
+.sc.in .f{opacity:1}
+.kick{font:600 26px/1.3 Pretendard;letter-spacing:-.01em;color:var(--ink2)}
+h1{margin:0;font:700 150px/1.1 Pretendard;letter-spacing:-.045em}
+h2{margin:0;font:700 72px/1.22 Pretendard;letter-spacing:-.035em}
+h2 b,h1 b,.big b{color:var(--blue);font-weight:inherit}
+.sub{font:500 36px/1.5 Pretendard;letter-spacing:-.02em;color:var(--ink2)}
+/* 가운데 장 */
+.mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px}
+/* 왼쪽 글 + 오른쪽 화면 */
+.left{position:absolute;left:150px;top:190px;width:760px;display:flex;flex-direction:column;gap:30px}
+.list{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:34px}
+.list li{display:flex;flex-direction:column;gap:8px;padding-left:28px;border-left:3px solid #E3E6EB}
+.list .t{font:600 34px/1.35 Pretendard;letter-spacing:-.02em}
+.list .d{font:400 27px/1.5 Pretendard;letter-spacing:-.012em;color:var(--ink2)}
+.screen{position:absolute;left:960px;top:200px;width:810px}
+.frame{position:relative;width:810px;height:506px;border-radius:22px;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.04),0 24px 60px rgba(31,75,150,.16)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;transition:opacity .7s var(--ease)}
+.frame img.on{opacity:1}
+.cap{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.cap span{font:600 28px/1.4 Pretendard;letter-spacing:-.015em}
+.dots{display:flex;gap:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#D5D9E0;transition:background .3s,width .3s var(--ease)}
+.dots i.on{background:var(--ink);width:26px;border-radius:5px}
+/* 세 가지 */
+.three{position:absolute;left:150px;right:150px;top:470px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.cell{background:rgba(255,255,255,.82);border-radius:28px;padding:52px 48px;display:flex;flex-direction:column;gap:20px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.04),0 18px 48px rgba(31,75,150,.10)}
+.cell .n{font:600 24px/1 Pretendard;color:var(--ink3);letter-spacing:.02em}
+.cell .w{font:700 64px/1.15 Pretendard;letter-spacing:-.04em}
+.cell .d{font:500 30px/1.5 Pretendard;letter-spacing:-.015em;color:var(--ink2)}
+.top{position:absolute;left:150px;top:190px;display:flex;flex-direction:column;gap:22px}
+/* 만든 것 */
+.grid{position:absolute;left:150px;right:150px;top:350px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 28px}
+.tile{display:flex;flex-direction:column;gap:12px;transition:opacity .5s var(--ease)}
+.tile .im{height:166px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 30px rgba(31,75,150,.10);transition:box-shadow .5s var(--ease)}
+.tile img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.tile span{font:600 22px/1.35 Pretendard;letter-spacing:-.012em}
+.grid.cycling .tile{opacity:.38}
+.grid.cycling .tile.hl{opacity:1}
+.grid.cycling .tile.hl .im{box-shadow:0 0 0 3px var(--ink),0 18px 40px rgba(31,75,150,.18)}
+.url{font:600 40px/1.3 Pretendard;letter-spacing:-.02em;color:var(--ink)}
+.url a{color:inherit;text-decoration:none;border-bottom:2px solid #D5D9E0}
+.hint{position:absolute;right:40px;bottom:30px;font:500 20px/1 Pretendard;color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){.sc,.f,.frame img,.tile{transition:none}}
+</style></head><body>
+<div id="stage">
+
+<section class="sc" data-k="cover">
+  <div class="mid">
+    <div class="kick f">UI/UX 서비스 기획자 한정민</div>
+    <h1 class="f">헝그리한정민</h1>
+    <div class="sub f">더 나은 결과를 찾는 배부르지 않은 기획자</div>
+  </div>
+</section>
+
+<section class="sc">
+  <div class="mid" style="gap:30px">
+    <div class="kick f">어떤 기획자인가</div>
+    <h2 class="f">지금의 답에 <b>안주하지 않는</b> 기획자</h2>
+    <div class="three" style="position:static;width:1620px;margin-top:60px;text-align:left">
+      <div class="cell f"><div class="n">01</div><div class="w" style="font-size:46px">근거를 다시 살핌</div><div class="d">더 나은 결과를 위해<br>지금의 답을 다시 확인</div></div>
+      <div class="cell f"><div class="n">02</div><div class="w" style="font-size:46px">화면보다 이유 먼저</div><div class="d">무엇을 만들지보다<br>왜 필요한지부터</div></div>
+      <div class="cell f"><div class="n">03</div><div class="w" style="font-size:46px">문제는 직접 확인</div><div class="d">사용자를 만나<br>확인하고 검증</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sc">
+  <div class="left">
+    <div class="kick f">포트폴리오 컨셉</div>
+    <h2 class="f">AI 가이드 <b>허기</b>가<br>안내하는 포트폴리오</h2>
+    <ul class="list">
+      <li class="f"><span class="t">궁금한 것을 바로 물음</span><span class="d">검색창에 물으면 허기가 답함</span></li>
+      <li class="f"><span class="t">근거와 함께 답</span><span class="d">프로젝트 · 이력서 · 자기소개서를 대화 안에서 바로</span></li>
+      <li class="f"><span class="t">한정민과 연결</span><span class="d">연락 창에 남긴 글은 바로 알림</span></li>
+    </ul>
+  </div>
+  <div class="screen f" data-rot="pf_main:첫 화면 · 허기 인사|hugi:허기의 소개 답 · 프로필 카드|parallax:프로젝트 상세|contact:연락 창"></div>
+</section>
+
+<section class="sc">
+  <div class="top">
+    <div class="kick f">AI 시대 기획자의 역할</div>
+    <h2 class="f">포지션과 상관없이, <b>세 가지</b></h2>
+  </div>
+  <div class="three">
+    <div class="cell f"><div class="n">01</div><div class="w">데이터</div><div class="d">감이 아닌 기록으로<br>문제를 확인</div></div>
+    <div class="cell f"><div class="n">02</div><div class="w">유연함</div><div class="d">필요할 때마다<br>직접 만들어 봄</div></div>
+    <div class="cell f"><div class="n">03</div><div class="w">효율</div><div class="d">반복되는 일은<br>자동화</div></div>
+  </div>
+</section>
+
+<section class="sc">
+  <div class="left">
+    <div class="kick f">01 데이터</div>
+    <h2 class="f">매니징도 <b>데이터</b>로</h2>
+    <ul class="list">
+      <li class="f"><span class="t">롯데시네마 앱 사용성 테스트</span><span class="d">참가자 화면 녹화 · 과업 결과를 자동으로 모음</span></li>
+      <li class="f"><span class="t">측정 항목 10개</span><span class="d">성공 · 시간 · 경로 · 되돌림으로 As-Is · To-Be 비교</span></li>
+      <li class="f"><span class="t">포트폴리오 문제 정의</span><span class="d">진술 1,306건을 소셜 매트릭스로 묶어 문제 4개로</span></li>
+    </ul>
+  </div>
+  <div class="screen f" data-rot="ut_link:사용성 테스트 링크|ut_result:과업별 성공 기준|asistobe:As-Is · To-Be 비교|matrix:소셜 매트릭스"></div>
+</section>
+
+<section class="sc">
+  <div class="left">
+    <div class="kick f">02 유연함</div>
+    <h2 class="f">필요하면 <b>바로 만들어</b> 봄</h2>
+    <ul class="list">
+      <li class="f"><span class="t">기말 발표</span><span class="d">장표 대신 장면이 넘어가는 발표 웹 · 기말 1등</span></li>
+      <li class="f"><span class="t">연합 발표</span><span class="d">AI가 듣고 답하는 시연 화면</span></li>
+      <li class="f"><span class="t">사용성 테스트 준비</span><span class="d">실제 앱을 미러링으로 찍어 As-Is 프로토타입</span></li>
+    </ul>
+  </div>
+  <div class="screen f" data-rot="pt:기말 발표 웹|union:연합 발표 웹 · 듣는 화면|asis_proto:롯데시네마 As-Is 프로토타입|manana:마냐나 앱 프로토타입"></div>
+</section>
+
+<section class="sc">
+  <div class="left">
+    <div class="kick f">03 효율</div>
+    <h2 class="f">반복되는 일은 <b>자동화</b></h2>
+    <ul class="list">
+      <li class="f"><span class="t">화면설계서</span><span class="d">웹 코드에서 화면설계서 36장을 만드는 생성 스킬</span></li>
+      <li class="f"><span class="t">디자인 시스템</span><span class="d">사이트를 올리면 디자인 · 인터랙션 시트도 같이 갱신</span></li>
+      <li class="f"><span class="t">배포 · 연락</span><span class="d">올리기 전 자동 검사 · 연락은 카카오톡 · 메일로 바로</span></li>
+    </ul>
+  </div>
+  <div class="screen f" data-rot="sd:화면설계서|design:디자인 · 인터랙션 시트|contact:연락 창 → 바로 알림"></div>
+</section>
+
+<section class="sc">
+  <div class="left" style="width:1600px">
+    <div class="kick f">AI가 없는 한정민</div>
+    <h2 class="f">AI 없이도, <b>직접 확인</b>하는 기획자</h2>
+    <ul class="list" style="margin-top:40px">
+      <li class="f"><span class="t">코레일톡 UX 개선</span><span class="d">아이트래킹 · 두 차례 사용성 평가로 문제 확인</span></li>
+      <li class="f"><span class="t">롯데시네마 앱 개선</span><span class="d">참가자 20명 사용성 테스트 · 아이트래킹으로 개선안 검증</span></li>
+      <li class="f"><span class="t">결과</span><span class="d">플로레터 국제 어워드 회장상 · PARALLAX 학과 최우수작 · 포트폴리오 기말 1등</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sc" data-k="works">
+  <div class="top">
+    <div class="kick f">지금까지 만든 것</div>
+    <h2 class="f">필요한 것을 <b>직접</b> 만들어 왔습니다</h2>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="sc">
+  <div class="mid">
+    <div class="kick f">헝그리한정민</div>
+    <h2 class="f">포트폴리오에서 <b>허기</b>에게<br>직접 물어보세요</h2>
+    <div class="url f" style="margin-top:24px"><a href="https://hungry-hanjungmin.vercel.app" target="_blank" rel="noopener">hungry-hanjungmin.vercel.app</a></div>
+  </div>
+</section>
+
+<div class="hint">Enter · → 다음 &nbsp; ← 이전</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var ST = document.getElementById('stage'), SC = [].slice.call(document.querySelectorAll('.sc')), cur = -1, timers = [];
+  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); ST.style.transform = 'scale(' + s + ') translate(-50%,-50%)'; ST.style.transformOrigin = '0 0'; ST.style.left = '50%'; ST.style.top = '50%';
+    ST.style.transform = 'translate(' + (-960 * s) + 'px,' + (-540 * s) + 'px) scale(' + s + ')'; }
+  addEventListener('resize', fit); fit();
+
+  /* 오른쪽 화면: 만든 것들을 짧게 돌아가며 보여 줌 */
+  [].forEach.call(document.querySelectorAll('[data-rot]'), function (el) {
+    var items = el.getAttribute('data-rot').split('|').map(function (x) { var p = x.split(':'); return { k: p[0], t: p[1] }; });
+    el.innerHTML = '<div class="frame">' + items.map(function (it, i) { return '<img src="img/' + it.k + '.jpg" alt="' + it.t + '"' + (i ? '' : ' class="on"') + '>'; }).join('') + '</div>'
+      + '<div class="cap"><span>' + items[0].t + '</span><div class="dots">' + items.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div></div>';
+    el._n = items.length; el._items = items; el._i = 0;
+  });
+  function rotGo(el, i) {
+    el._i = i; var imgs = el.querySelectorAll('img'), dots = el.querySelectorAll('.dots i');
+    for (var j = 0; j < imgs.length; j++) { imgs[j].classList.toggle('on', j === i); dots[j].classList.toggle('on', j === i); }
+    el.querySelector('.cap span').textContent = el._items[i].t;
+  }
+
+  /* 지금까지 만든 것: 칸을 깔고 하나씩 짚어 감 */
+  var W = [['pf_main', '포트폴리오 웹 · 허기'], ['hugi', '허기 소개 답'], ['parallax', 'PARALLAX 상세'], ['pt', '기말 발표 웹'],
+    ['union', '연합 발표 웹'], ['ut_link', '사용성 테스트 링크'], ['ut_result', '과업별 성공 기준'], ['asistobe', 'As-Is · To-Be 비교'],
+    ['asis_proto', 'As-Is 프로토타입'], ['manana', '마냐나 앱'], ['sd', '화면설계서'], ['design', '디자인 시트']];
+  var G = document.getElementById('grid');
+  G.innerHTML = W.map(function (w) { return '<div class="tile f"><div class="im"><img src="img/' + w[0] + '.jpg" alt=""></div><span>' + w[1] + '</span></div>'; }).join('');
+
+  function clearT() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; }
+  function show(n, back) {
+    if (n < 0 || n >= SC.length || n === cur) return;
+    clearT();
+    var prev = SC[cur]; if (prev) { prev.classList.remove('on'); prev.classList.remove('in'); }
+    cur = n; var s = SC[n], fs = s.querySelectorAll('.f');
+    timers.push(setTimeout(function () {   // 앞 장이 먼저 녹듯 사라진 뒤
+      s.classList.add('on');
+      for (var i = 0; i < fs.length; i++) fs[i].style.transitionDelay = back ? '0s' : (i * 0.11) + 's';
+      requestAnimationFrame(function () { s.classList.add('in'); });
+      var rot = s.querySelector('[data-rot]');
+      if (rot) { rotGo(rot, 0); timers.push(setInterval(function () { rotGo(rot, (rot._i + 1) % rot._n); }, 2600)); }
+      if (s.getAttribute('data-k') === 'works') {
+        var tiles = G.querySelectorAll('.tile'), k = 0; G.classList.remove('cycling');
+        timers.push(setTimeout(function () {
+          G.classList.add('cycling');
+          (function hl() { for (var j = 0; j < tiles.length; j++) tiles[j].classList.toggle('hl', j === k); k = (k + 1) % tiles.length; })();
+          timers.push(setInterval(function () { for (var j = 0; j < tiles.length; j++) tiles[j].classList.toggle('hl', j === k); k = (k + 1) % tiles.length; }, 1100));
+        }, back ? 300 : 2200));
+      }
+    }, prev ? 320 : 0));
+  }
+  function next() { show(cur + 1); } function prev() { show(cur - 1, true); }
+  addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(Enter|ArrowRight|ArrowDown|PageDown| )$/.test(e.key)) { e.preventDefault(); next(); }
+    else if (/^(ArrowLeft|ArrowUp|PageUp|Backspace)$/.test(e.key)) { e.preventDefault(); prev(); }
+  });
+  addEventListener('click', function (e) { if (e.target.closest('a')) return; next(); });
+  /* 미리 불러 두기(넘길 때 그림이 늦게 뜨지 않게) */
+  W.concat([['contact'], ['matrix']]).forEach(function (w) { var i = new Image(); i.src = 'img/' + w[0] + '.jpg'; });
+  show(0);
+})();
+</script>
+</body></html>
