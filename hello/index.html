@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>헝그리한정민 · 소개</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#FBFBFD;--ink:#1D1D1F;--ink2:#424245;--ink3:#86868B;--line:rgba(0,0,0,.08);--eo:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+
+/* 소개 페이지 */
+.me{min-height:100vh;display:grid;place-items:center;padding:64px max(24px,6vw)}
+.wrap{width:100%;max-width:1120px;display:grid;grid-template-columns:400px 1fr;gap:88px;align-items:center}
+.ph{position:relative;aspect-ratio:3/4;border-radius:28px;overflow:hidden;background:#ECECF0;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 30px 60px -24px rgba(0,0,0,.22)}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.tx{display:flex;flex-direction:column;min-width:0}
+.hi{font-size:22px;font-weight:500;line-height:1.4;letter-spacing:-.018em;color:var(--ink3);margin-bottom:18px}
+.h{font-size:54px;font-weight:700;line-height:1.24;letter-spacing:-.036em;color:var(--ink)}
+.h .s{font-weight:400;color:var(--ink2)}
+.rule{height:1px;background:var(--line);margin:40px 0 30px}
+.ls{list-style:none;display:flex;flex-direction:column;gap:16px}
+.ls li{display:grid;grid-template-columns:44px 1fr;align-items:baseline;font-size:19px;font-weight:400;line-height:1.6;letter-spacing:-.014em;color:var(--ink2)}
+.ls li b{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink3)}
+.meta{margin-top:34px;font-size:14px;font-weight:500;line-height:1.5;color:var(--ink3)}
+
+.rv{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .9s var(--eo),transform 1s var(--eo),filter .9s var(--eo)}
+.on .rv{opacity:1;transform:none;filter:none}
+.on .d1{transition-delay:.12s}.on .d2{transition-delay:.24s}.on .d3{transition-delay:.36s}.on .d4{transition-delay:.48s}.on .d5{transition-delay:.6s}.on .d6{transition-delay:.72s}
+.ph.rv{transform:translateY(18px) scale(.985)}.on .ph.rv{transform:none}
+
+@media (max-width:900px){
+  .me{padding:72px 24px 56px;place-items:start center}
+  .wrap{grid-template-columns:1fr;gap:40px;max-width:520px}
+  .ph{width:min(260px,64vw);border-radius:24px}
+  .hi{font-size:18px;margin-bottom:12px}
+  .h{font-size:34px;line-height:1.3}
+  .rule{margin:28px 0 22px}
+  .ls li{font-size:17px;grid-template-columns:36px 1fr}
+  .meta{margin-top:26px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.rv{transition:none}}
+
+/* 인트로: 포트폴리오 첫 화면 검색창 타이핑(HG-I10)을 '헝그리한정민'까지만 */
+#hg-i10{position:fixed;inset:0;z-index:10;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none}
+#hg-i10 .i10-bg{position:absolute;inset:0;background:#fff}
+#hg-i10 .i10-bar{position:absolute;left:0;top:0;width:0;height:0;background:#fff;overflow:hidden;will-change:transform;transform-origin:50% 50%}
+#hg-i10 .i10-tx{position:absolute;left:0;top:50%;height:0;transform-origin:0 0;will-change:transform;color:#1D1D1F}
+#hg-i10 .i10-tx span{position:absolute;top:-22px;line-height:44px;white-space:pre;font-size:36px;font-weight:300;color:inherit;letter-spacing:-.03em;will-change:transform}
+#hg-i10 .i10-tx span.nm{letter-spacing:0;font-weight:400}
+#hg-i10 .i10-caret{position:absolute;top:-21px;left:0;width:3px;height:42px;border-radius:2px;background:#0B57D0;opacity:0}
+#hg-i10 .i10-dot{position:absolute;top:-5.5px;width:11px;height:11px;border-radius:50%;background:#9AA0A6;transform-origin:50% 100%;opacity:0}
+#hg-i10 .i10-snd{position:absolute;left:0;top:50%;width:70px;height:70px;margin-top:-35px;border-radius:50%;background:#46494E;display:grid;place-items:center;transform-origin:0 50%;will-change:transform;opacity:0}
+#hg-i10 .i10-snd svg{width:29px;height:29px;fill:#fff;display:block}
+#hg-i10 .i10-m{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font-size:36px;line-height:44px;letter-spacing:-.03em}
+#hg-i10 .i10-m span{display:inline-block;white-space:pre}
+#hg-i10 .i10-m.nm{letter-spacing:0}
+#hg-i10.out{opacity:0;transform:scale(1.02);filter:blur(4px);transition:opacity .7s var(--eo),transform .9s var(--eo),filter .7s var(--eo)}
+</style>
+</head>
+<body>
+<main class="me" id="me">
+  <div class="wrap">
+    <figure class="ph rv"><img src="profile.jpg" alt="한정민"></figure>
+    <div class="tx">
+      <p class="hi rv d1">안녕하세요</p>
+      <h1 class="h rv d2">더 나은 결과를 찾는<br><span class="s">배부르지 않은 기획자</span><br>한정민입니다</h1>
+      <div class="rule rv d3"></div>
+      <ul class="ls">
+        <li class="rv d3"><b>01</b>화면보다 이유를 먼저 고민하는 UI/UX 서비스 기획자</li>
+        <li class="rv d4"><b>02</b>지금의 답에 머물지 않고 근거를 다시 확인</li>
+        <li class="rv d5"><b>03</b>사용자 문제를 직접 확인하고 검증하는 방식으로 일함</li>
+      </ul>
+      <p class="meta rv d6">계원예술대학교 디지털미디어디자인과 · 기획 세부전공</p>
+    </div>
+  </div>
+</main>
+
+<div id="hg-i10" aria-hidden="true"><div class="i10-bg"></div><div class="i10-bar"><div class="i10-tx"><i class="i10-caret"></i></div><div class="i10-snd"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg></div></div><div class="i10-m"></div></div>
+
+<script>
+/* 포트폴리오 v9 HG-I10 인트로를 그대로 옮김. 바뀐 점: 이름이 나온 뒤 질문창 자리로 옮겨 가지 않고(파란 빛 퍼짐 없음) 소개 페이지로 넘어감 */
+(function () {
+  var ov = document.getElementById('hg-i10'), me = document.getElementById('me');
+  var q = function (s) { return ov.querySelector(s); };
+  var bar = q('.i10-bar'), tx = q('.i10-tx'), caret = q('.i10-caret'), snd = q('.i10-snd'), meas = q('.i10-m');
+  var SEGS = [['더 나은 결과를 찾는', 500], [' 배부르지 않은 기획자', 300]], NAME = '헝그리한정민';
+  var SLOGAN = SEGS.map(function (g) { return g[0]; }).join(''), WT = []; SEGS.forEach(function (g) { for (var c = 0; c < g[0].length; c++) WT.push(g[1]); });
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var seg = function (t, a, b) { return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a); };
+  var eo = function (u) { return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u); };
+  var eio = function (u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+  var lerp = function (a, b, u) { return a + (b - a) * u; };
+  var bump = function (u) { return Math.sin(Math.PI * u); };
+  var SPR = function (x, w, z) { if (x <= 0) return 0; var d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * x) * (Math.cos(d * x) + z / Math.sqrt(1 - z * z) * Math.sin(d * x)); };
+  var SS = function (x, w, z, k) { return SPR(x <= 0 ? 0 : x < k ? x * x / (2 * k) : x - k / 2, w, z); };
+  var sat = function (t, a) { return !(Math.floor((t - a) * 1.9) % 2); };
+  var SB = [70, 73, 78];
+  var rgb = function (c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : a) + ')'; };
+  var mixc = function (a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; };
+  var TB = 96, PL = 40, SW = 70, SG = 20, SR = 13, DOT = 11, DG = 9, DW = 3 * DOT + 2 * DG;
+  var O = { T0: 1.0, dt: .066, gapS: .09, gapB: .22, jit: .02, hold: .42, think: 1.95, dp: .62, dh: 11, nameHold: 1.1, cw: 22, cz: .85, gw: 22, gz: .6, mw: 10, mz: .84, pw2: 19, pz2: .5, lead: .14 };
+  var mt, N, nameW, ts = [], nn = [], dots = [], T = [], E, P0, D0, K0, N0, END, G = null, t0 = 0, raf = 0, done = false;
+  function measureW(text, wt, cls) {
+    meas.className = 'i10-m' + (cls ? ' ' + cls : ''); meas.textContent = '';
+    var sp = text.split('').map(function (ch, i) { var s = document.createElement('span'); s.style.fontWeight = wt(i); s.textContent = ch; meas.appendChild(s); return s; });
+    return { w: meas.offsetWidth, x: sp.map(function (s) { return s.offsetLeft; }), cw: sp.map(function (s) { return s.offsetWidth; }) };
+  }
+  function geo() { var vw = innerWidth, vh = innerHeight, big = PL + mt.w + 3 + SG + SW + SR; return { vw: vw, vh: vh, K: Math.min(1, (vh * .9) / 300, Math.max(.44, (vw - 32) / big)), MW: vw - 32 }; }
+  function build() {
+    mt = measureW(SLOGAN, function (i) { return WT[i]; }); var mN = measureW(NAME, function () { return 400; }, 'nm');
+    N = mt.x.length; nameW = mN.w;
+    var sp = function (txt, cls) { var s = document.createElement('span'); s.textContent = txt; if (cls) s.className = cls; tx.appendChild(s); return s; };
+    ts = SLOGAN.split('').map(function (ch, i) { var s = sp(ch); s.style.fontWeight = WT[i]; s.style.left = mt.x[i] + 'px'; s.style.opacity = 0; return s; });
+    nn = NAME.split('').map(function (ch, j) { var s = sp(ch, 'nm'); s.style.left = mN.x[j] + 'px'; s.style.opacity = 0; return s; });
+    dots = [0, 1, 2].map(function (k) { var d = document.createElement('i'); d.className = 'i10-dot'; d.style.left = k * (DOT + DG) + 'px'; tx.appendChild(d); return d; });
+    var t = O.T0, r = 11, rnd = function () { r = (r * 16807) % 2147483647; return r / 2147483647 - .5; }, f = Math.min(1, Math.max(.5, 24 / N));
+    SLOGAN.split('').forEach(function (ch, i) { T.push(t); var a = ch === ' ' ? WT[i - 1] : WT[i], bnd = i + 1 < N && SLOGAN[i + 1] !== ' ' && WT[i + 1] !== a; t += (bnd ? O.gapB : (ch === ' ' ? O.gapS : O.dt) * f) + rnd() * O.jit; });
+    E = T[N - 1]; P0 = E + O.hold; D0 = P0 + .17; K0 = D0 + .1; N0 = K0 + O.think; END = N0 + O.nameHold;
+  }
+  function typeIn(x) { if (x < 0) return { op: 0, y: 0, sc: 1, bl: 0 }; var r = SPR(x, O.gw, O.gz), op = eo(seg(x, 0, .09)); return { op: op, y: 10 * (1 - r), sc: .86 + .14 * r, bl: 2.5 * (1 - op) }; }
+  function draw(t) {
+    var g = G, K = g.K;
+    var ap = SPR(t - .12, 10, .62), ao = eo(seg(t, .12, .5));
+    var cont = 0, i; for (i = 0; i < N; i++) cont += mt.cw[i] * SS(t - T[i] + O.lead, O.cw, O.cz, .05);
+    var sva = SS(t - T[0] + .02, 13, .68, .08), so = eio(seg(t, K0 - .04, K0 + .5)), sv = sva * (1 - so);
+    var m1 = SS(t - K0 + .02, 8.5, .86, .22), m2 = SS(t - N0 + .14, O.mw, O.mz, .12);
+    var C = lerp(lerp(cont, DW, m1), nameW, m2), S = K;
+    var sa1 = clamp(sva, 0, 1), sc1 = clamp(sv, 0, 1), PE = (TB - 3) / 2 * K, Lp = lerp(PE, PL * K, sa1), Rp = lerp(Lp, (SG + SW + SR) * K, sc1), tl = Lp, wb = Lp + (C + 3) * S + Rp, ovf = Math.max(0, wb - g.MW); wb -= ovf; tl -= ovf;
+    var w = wb, h = TB * K, cy = g.vh / 2, cx = g.vw / 2, k = lerp(.55, 1, ap);
+    var pd = eio(seg(t, P0, P0 + .08)), pr = t < P0 + .1 ? 0 : SPR(t - P0 - .1, O.pw2, O.pz2), press = pd * (1 - pr);
+    bar.style.width = w + 'px'; bar.style.height = h + 'px'; bar.style.borderRadius = h / 2 + 'px';
+    bar.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (cy - h / 2) + 'px) scale(' + (k * (1 - .012 * press)) + ',' + (k * (1 - .03 * press)) + ')';
+    bar.style.opacity = ao; bar.style.filter = ao < 1 ? 'blur(' + ((1 - ao) * 6) + 'px)' : '';
+    bar.style.boxShadow = '0 4px 18px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.05)';
+    tx.style.transform = 'translate(' + tl + 'px,0) scale(' + S + ')'; tx.style.clipPath = ovf > .5 ? 'inset(-60px -9999px -60px ' + (ovf / S).toFixed(1) + 'px)' : '';
+    var sx = lerp(.4, 1, Math.max(0, sva)) * (1 - .45 * so); snd.style.opacity = clamp(sva * 1.6, 0, 1) * (1 - so); snd.style.filter = so > .02 && so < 1 ? 'blur(' + (so * 3) + 'px)' : '';
+    snd.style.transform = 'translateX(' + (tl + (C + 3) * S + SG * K) + 'px) scale(' + (sx * K * (1 - .1 * press)) + ',' + (sx * K * (1 - .13 * press)) + ')';
+    snd.style.background = rgb(mixc(SB, SB.map(function (v) { return v + 30; }), press));
+    ts.forEach(function (s, i) { var a = typeIn(t - T[i]), r2 = eio(seg(t, D0 + i * .002, D0 + .19 + i * .002)), op = a.op * (1 - r2), y = a.y - 14 * r2, bl = a.bl + 5 * r2;
+      s.style.opacity = op; s.style.transformOrigin = '50% 85%'; s.style.transform = 'translateY(' + y + 'px) scale(' + a.sc + ')'; s.style.filter = bl > .05 ? 'blur(' + bl + 'px)' : ''; });
+    var dOut = eio(seg(t, N0 - .16, N0 + .12));
+    dots.forEach(function (d, k2) { var a = SPR(t - K0 - .06 - k2 * .06, 20, .6), y = 0, sq = 0, x = t - (K0 + .28 + k2 * .14);
+      if (x > 0) { var n = Math.floor(x / O.dp), u = (x - n * O.dp) / .33; if (n < 2) { if (u < 1) y = -O.dh * 4 * u * (1 - u); else if (u < 1.22) sq = .12 * bump((u - 1) / .22); } }
+      var sc = Math.max(0, a) * (1 - .5 * dOut); d.style.opacity = clamp(a, 0, 1) * (1 - dOut); d.style.transform = 'translateY(' + y + 'px) scale(' + (sc * (1 + sq)) + ',' + (sc * (1 - sq)) + ')'; });
+    nn.forEach(function (s, j2) { var v = eio(seg(t, N0 - .1 + j2 * .03, N0 + .42 + j2 * .03)); s.style.opacity = v; s.style.filter = v < 1 ? 'blur(' + ((1 - v) * 5) + 'px)' : ''; });
+    var n2 = 0; while (n2 < N && T[n2] <= t) n2++;
+    var on = false; if (t > .55 && t < T[0]) on = sat(t, .55); else if (t >= T[0] && t < E + .25) on = true; else if (t >= E + .25 && t < P0) on = sat(t, E + .25);
+    caret.style.left = (n2 ? mt.x[n2 - 1] + mt.cw[n2 - 1] + 3 : 0) + 'px'; caret.style.opacity = on ? 1 : 0;
+  }
+  function finish() {
+    if (done) return; done = true; cancelAnimationFrame(raf);
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { removeEventListener(ev, onSkip, true); });
+    ov.classList.add('out'); setTimeout(function () { me.classList.add('on'); }, 260);
+    setTimeout(function () { ov.style.display = 'none'; }, 900);
+  }
+  function onSkip(e) { if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return; finish(); }
+  function frame(now) { if (done) return; var t = (now - t0) / 1000; if (t >= END) { draw(END); finish(); return; } draw(t); raf = requestAnimationFrame(frame); }
+  function start() { if (done || t0) return; build(); G = geo(); addEventListener('resize', function () { if (mt) G = geo(); }); draw(0); t0 = performance.now(); raf = requestAnimationFrame(frame); }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, onSkip, true); });
+  addEventListener('keydown', function (e) { if ((e.key === 'r' || e.key === 'R') && done) location.reload(); });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+  var go = false, run = function () { if (go) return; go = true; start(); };
+  try { Promise.all([300, 400, 500].map(function (w) { return document.fonts.load(w + ' 36px "Pretendard Variable"', SLOGAN + NAME); })).then(function () { return document.fonts.ready; }).then(run, run); } catch (e) { run(); }
+  setTimeout(run, 1500);
+})();
+</script>
+</body>
+</html>
