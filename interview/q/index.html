@@ -41,6 +41,15 @@ details[open] summary::after{content:"−"}
 .a ul{margin:0;padding-left:18px;font-size:15px}
 .a li{margin:4px 0}
 .tip{font-size:13px;color:var(--acc)}
+.tabs{display:flex;gap:6px;margin:0 0 16px}
+.tabs button{flex:1;font:inherit;font-size:15px;border:0;border-radius:999px;padding:10px 0;background:var(--soft);color:var(--sub);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#list h2{margin-top:4px}
+#list ol{margin:0 0 6px;padding-left:22px}
+#list li{padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+#list li:last-child{border-bottom:0}
+body.vl #qa{display:none}
+body:not(.vl) #list{display:none}
 footer{border-top:1px solid var(--line);padding-top:18px;margin-top:20px;font-size:13px;color:var(--sub)}
 </style>
 </head>
@@ -49,6 +58,8 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:20px;font-si
 <p class="eyebrow">12.16 산업체 리크루팅</p>
 <h1>기획 면접 공통 질문</h1>
 <p class="lead">6곳이 하는 일을 보고, 어디서든 나올 질문만 골랐다. 질문을 누르면 답할 줄기가 열린다.</p>
+<div class="tabs" role="group" aria-label="보기"><button type="button" data-v="qa" aria-pressed="true">질문과 답</button><button type="button" data-v="list" aria-pressed="false">질문만</button></div>
+<div id="qa">
 
 <nav aria-label="바로가기">
 <a href="#co">회사</a><a href="#me">나</a><a href="#how">일하는 방식</a><a href="#team">협업</a><a href="#agency">에이전시 일</a><a href="#ai">AI</a><a href="#pf">포트폴리오</a><a href="#end">마지막</a>
@@ -169,7 +180,20 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:20px;font-si
 </div></details>
 </section>
 
+</div>
+<div id="list"></div>
 <footer>답은 외우지 말고 숫자와 흐름만 잡고 내 말로.</footer>
 </main>
+<script>
+(function(){
+var L=document.getElementById('list'),h='',n=0;
+document.querySelectorAll('#qa section').forEach(function(sec){var qs=sec.querySelectorAll('details summary');if(!qs.length)return;h+='<section><h2>'+sec.querySelector('h2').textContent+'</h2><ol start="'+(n+1)+'">';qs.forEach(function(q){n++;h+='<li>'+q.textContent+'</li>';});h+='</ol></section>';});
+L.innerHTML=h;
+var B=document.querySelectorAll('.tabs button');
+function set(v){document.body.classList.toggle('vl',v==='list');B.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});}
+B.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.v);history.replaceState(null,'',b.dataset.v==='list'?'#list':location.pathname);window.scrollTo(0,0);});});
+set(location.hash==='#list'?'list':'qa');
+})();
+</script>
 </body>
 </html>
