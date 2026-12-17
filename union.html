@@ -238,7 +238,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   /* 12-17 세 번째 답(이력서 · 자기소개서 PDF 두 개) 뒤: 맨 아래로 → 이력서 열어 보기(미리보기) → 미리보기 안을 천천히 내림 → 받기. 받은 뒤 미리보기는 열어 둠 */
   function tour3() {
     var id = ++tourId, tries = 0;
-    try { var fw = W(); ['files/hanjungmin_resume.pdf', 'files/hanjungmin_resume_en.pdf'].forEach(function (u) { fw.fetch(u).catch(function () {}); }); } catch (e) {}   // 12-17 검수: 미리보기 빈 종이 1초 → PDF를 미리 받아 둠
+    try { var fw = W(); ['files/hanjungmin_resume.pdf', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'].forEach(function (u) { fw.fetch(u).catch(function () {}); }); } catch (e) {}   // 12-18 그리는 도구(pdf.js)도 미리 받음   // 12-17 검수: 미리보기 빈 종이 1초 → PDF를 미리 받아 둠
     (function ready() {
       if (id !== tourId) return;
       var d = D(), a = d && d.querySelectorAll('.thread .ans'), ans = a && a.length ? a[a.length - 1] : null;
@@ -247,7 +247,8 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       d.addEventListener('wheel', stop, { once: true, passive: true });
       wait(500, id).then(function () { return glide(sc, sc.scrollHeight, 900, id); })
         .then(function () { return wait(600, id); })
-        .then(function () { var f = ans.querySelector('.hg4d-fo'); if (f) f.click(); return wait(1000, id); })   // 이력서 미리보기
+        .then(function () { var f = ans.querySelector('.hg4d-fo'); if (f) f.click();   // 이력서 미리보기
+          return until(function () { return d.querySelector('.hg4d-fv:not([hidden]) .hg4d-pdf canvas, .hg4d-fv:not([hidden]) .hg4d-pdf img'); }, id, 9000).then(function () { return wait(500, id); }); })   // 12-18 고화질 녹화에서 빈 종이 3초 → 첫 쪽이 실제로 그려질 때까지 기다린 뒤 내림
         .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 1200, id) : null; })   // 미리보기 안을 끝까지 천천히
         .then(function () { return wait(350, id); })
         .then(function () { var b = d.querySelector('.hg4d-fv:not([hidden]) .hg4d-fv-dl'); if (b) b.click(); return wait(700, id); })   // 받기
