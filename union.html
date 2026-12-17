@@ -24,14 +24,14 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   var QS = [
     { line: '한정민은 어떤 사람이야?', src: 'snd/ask.m4a?v=1217', wt: [0, .86, 1.28], end: 2.12 },
     { line: '이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?', src: 'snd/ask2.m4a?v=1217', wt: [0, .22, 1.35, 1.67, 2.63, 2.99, 3.59], end: 4.05 },
+    { line: '대표 프로젝트가 뭐야?', src: 'snd/ask5.m4a?v=1217', wt: [0, .42, 1.08], end: 1.62 },   // 12-17 사용자 "이력서 자소서 hi까지 하고 저 20초 짜리 나오는거고 코레일톡으로 하자"(HPP2) → 12-17 사용자 확정 '방문 기록 영상이 끝나고 닫히자마자 바로' 세 번째
     { line: '이력서랑 자기소개서 줘', src: 'snd/ask3.m4a?v=1217', wt: [0, .8, 1.8], end: 2.25 },
-    { line: 'Hi', src: 'snd/ask4.m4a?v=1217', wt: [0], end: .45 },   // 12-17 사용자 "영어로 질문하는 것 까지 넣어서 딱 지금 초로 만들자 질문은 Hi로 해줘"   // 12-17 사용자 "영상 꺼지면 자동으로 X 눌러서 영상 닫고 이력서 자소서 달라고 해주면 이력서 주는 거 해주고 이력서 미리보기 눌렀다가 다운로드 하는 것 까지"
-    { line: '대표 프로젝트가 뭐야?', src: 'snd/ask5.m4a?v=1217', wt: [0, .42, 1.08], end: 1.62 }   // 12-17 사용자 "이력서 자소서 hi까지 하고 저 20초 짜리 나오는거고 코레일톡으로 하자"(HPP2): 맨 끝
+    { line: 'Hi', src: 'snd/ask4.m4a?v=1217', wt: [0], end: .45 }   // 12-17 사용자 "영어로 질문하는 것 까지 넣어서 딱 지금 초로 만들자 질문은 Hi로 해줘"   // 12-17 사용자 "영상 꺼지면 자동으로 X 눌러서 영상 닫고 이력서 자소서 달라고 해주면 이력서 주는 거 해주고 이력서 미리보기 눌렀다가 다운로드 하는 것 까지"
   ];
   QS.forEach(function (q) { q.au = new Audio(q.src); q.au.preload = 'auto'; });
   var step = 0, cur = QS[0], LINE = cur.line, AU = cur.au, WT = cur.wt, END = cur.end, ac = null, an = null, buf = null;
   function pick(n) { cur = QS[n]; LINE = cur.line; AU = cur.au; WT = cur.wt; END = cur.end; step = n + 1; }
-  function after(n) { if (n === 0) tour(); else if (n === 1) tour2(); else if (n === 2) tour3(); else if (n === 3) tour4(); else tourP(); }
+  function after(n) { if (n === 0) tour(); else if (n === 1) tour2(); else if (n === 2) tourP(); else if (n === 3) tour3(); else tour4(); }   // 12-17 원테이크 순서: 소개 → LLM(+방문 기록 영상) → 대표 프로젝트 → 이력서 → Hi → (HG_UNION_NEXT3)
   var run = false, T = [];
 
   function W() { try { return F.contentWindow; } catch (e) { return null; } }
@@ -218,7 +218,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { return wait(900, id); })
         .then(function () { var v = ans.querySelector('.hs-vid .hs-vb'); if (v) v.click(); return vidEnd(id); })   // 영상 크게 보기(사이트 기능 그대로) → 끝날 때까지
         .then(function () { return wait(400, id); })
-        .then(function () { var x = D().querySelector('.hs-vlb-x'); if (x) x.click(); return wait(700, id); })   // X로 닫음
+        .then(function () { var x = D().querySelector('.hs-vlb-x'); if (x) x.click(); return wait(450, id); })   // X로 닫음(닫히자마자 다음 질문)
         .then(function () { voiced(2); })                                                             // 세 번째 질문(12-17 대표 프로젝트)
         .catch(function () {});
     })();
@@ -262,7 +262,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 1500, id) : null; })
         .then(function () { return wait(500, id); })
         .then(function () { var x = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-acts [data-hg4d-x]'); if (x) x.click(); return wait(600, id); })
-        .then(function () { voiced(3); })                                                             // 12-17 영어로 Hi
+        .then(function () { voiced(4); })                                                             // 12-17 영어로 Hi
         .catch(function () {});
     })();
   }
@@ -277,12 +277,12 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       var sc = ans.closest('.thread');
       wait(300, id).then(function () { return glide(sc, sc.scrollHeight, 800, id); })
         .then(function () { return wait(900, id); })
-        /* 12-17 사용자 "이력서 자소서 hi까지 하고 저 20초 짜리 나오는거고": Hi 뒤 설정에서 한국어로 되돌린 뒤 대표 프로젝트 질문 */
+        /* 12-17 사용자 "이력서 자소서 hi까지 하고 저 20초 짜리 나오는거고": Hi 뒤 설정에서 한국어로 되돌림 → 다음 흐름(HG_UNION_NEXT3) */
         .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(750, id); })
         .then(function () { var g = d.getElementById('g-set'); if (g) { g.inert = false; g.click(); } return wait(800, id); })
         .then(function () { var b = d.querySelector('#nv4-set .nv4-seg[data-k="lang"] button[data-v="ko"]'); if (b) b.click(); return wait(1000, id); })
         .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(700, id); })
-        .then(function () { sc.scrollTop = sc.scrollHeight; voiced(4); })
+        .then(function () { sc.scrollTop = sc.scrollHeight; if (typeof window.HG_UNION_NEXT3 === 'function') window.HG_UNION_NEXT3(id); })   // 12-17 이어 받을 자리: HPP3 흐름(프로젝트 목록 → … → 연락 창) → HPP4
         .catch(function () {});
     })();
   }
@@ -325,7 +325,11 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       .then(function () { return until(function () { var h = d.getElementById('hgb'), a = h && h.querySelectorAll('.ans'), x = a && a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('6.4초') > -1 && x.querySelector('.nextq button'); }, id, 30000); })
       .then(function () { return wait(900, id); })                                                    // 마지막 문장 읽을 시간
       .then(function () { return until(function () { var b = d.querySelector('#hgb .hgb-tour'); return b && !b.hidden && !b.classList.contains('busy') ? b : null; }, id, 6000); })
-      .then(function (b) { if (b) b.click(); })                                                       // AI 설명
+      .then(function (b) { if (b) b.click(); return wait(5200, id); })                                // AI 설명(몇 초: 허기가 제목을 짚는 첫 문장까지)
+      .then(function () { var x = d.querySelector('#hgb .hgb-x'); if (x) x.click(); return wait(650, id); })     // 대화 창 닫기(AI 설명도 멈춤)
+      .then(function () { var c = d.querySelector('#detail [data-close]'); if (c) c.click(); return wait(650, id); })   // 상세 닫기
+      .then(function () { var th = ans.closest('.thread'); if (th) th.scrollTop = th.scrollHeight; return wait(150, id).then(function () { if (th) th.scrollTop = th.scrollHeight; }); })   // 본문 대화 맨 아래
+      .then(function () { voiced(3); })                                                               // 이력서 · 자소서
       .catch(function () {});
   }
 
@@ -350,8 +354,8 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (k === 'm' || k === 'ㅡ' || k === ' ') { e.preventDefault(); scenario(); }
     else if (k === 'r' || k === 'ㄱ') { e.preventDefault(); restart(); }
     else if (k === 'n' || k === 'ㅜ') { e.preventDefault(); tourId++; voiced(1); }   // 12-17 두 번째 질문 바로
-    else if (k === 'l' || k === 'ㅣ') { e.preventDefault(); tourId++; voiced(4); }   // 12-17 대표 프로젝트(코레일톡) 바로
-    else if (k === 'b' || k === 'ㅠ') { e.preventDefault(); tourId++; voiced(2); }   // 12-17 이력서 바로
+    else if (k === 'l' || k === 'ㅣ') { e.preventDefault(); tourId++; voiced(2); }   // 12-17 대표 프로젝트(코레일톡) 바로
+    else if (k === 'b' || k === 'ㅠ') { e.preventDefault(); tourId++; voiced(3); }   // 12-17 이력서 바로
     else if (k === 'escape' && PT.classList.contains('on')) { e.preventDefault(); ptClose(); }
   }
   document.addEventListener('keydown', key);
@@ -394,7 +398,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   var SYNCL = null;   // 설명 문장이 시작될 때 부름(장 넘기기)
   function isQP(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /대표/.test(k) && /프로젝트/.test(k); }
   function isQL(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /지금보(고있)?는화면/.test(k) && /(어떤|설명|뭐)/.test(k) || /이프로젝트/.test(k) && /설명/.test(k); }
-  var NEXTS = { 1: ['이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?'], 2: ['이력서랑 자기소개서 줘'], 3: ['연락은 어떻게 해요?'], 4: ['대표 프로젝트가 뭐야?'], 5: ['코레일톡 프로젝트에서 무엇을 개선했어?'], 6: ['코레일톡 개선 결과는 어땠어?'] };
+  var NEXTS = { 1: ['이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?'], 2: ['대표 프로젝트가 뭐야?'], 3: ['연락은 어떻게 해요?'], 4: ['What was the Korail Talk project?'], 5: ['코레일톡 프로젝트에서 무엇을 개선했어?'], 6: ['코레일톡 개선 결과는 어땠어?'] };
   function isQ3(q) { var k = String(q || '').replace(/\s/g, ''); return /이력서/.test(k) && /(자기소개서|자소서)/.test(k) && /(줘|주세요|받|보내)/.test(k); }
   function isQ2(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /차별/.test(k) && /(LLM|포트폴리오)/i.test(k); }
   function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /한정민/.test(k) && /(소개|어떤사람)/.test(k); }   // 12-17 "한정민은 어떤 사람이야?"도 고정 답
