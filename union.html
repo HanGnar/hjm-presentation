@@ -206,7 +206,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   }
   /* 12-17 두 번째 답(차별성) 뒤: 답 · 근거 카드가 다 나오면 답이 화면에 다 보이게 맨 아래로 천천히 */
   function tour2() {
-    var id = ++tourId, tries = 0;
+    var id = ++tourId, tries = 0; korailPre();   // 12-17 방문 기록 영상 보는 동안 코레일톡 상세를 미리 받아 둠
     (function ready() {
       if (id !== tourId) return;
       var d = D(), a = d && d.querySelectorAll('.thread .ans'), ans = a && a.length ? a[a.length - 1] : null;
@@ -296,7 +296,10 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       at(30, f); })();
   }
   function korailPre() {   // 12-17 HPP5 검수 '상세로 넘어갈 때 흰 화면 0.5초': 대표 답이 나오는 동안 코레일톡 상세 페이지를 미리 받아 둠(같은 주소)
-    try { var w = W(), v = w.KOR_V, m; if (v == null) { [].some.call(w.document.scripts, function (s) { m = /KOR_V\s*=\s*'([^']+)'/.exec(s.textContent); return !!m; }); v = m && m[1]; } if (!v) return; var l = w.document.createElement('link'); l.rel = 'prefetch'; l.href = 'design/case_files/korail.html?v=' + v; w.document.head.appendChild(l); w.fetch(l.href).catch(function () {}); } catch (e) {}
+    try { var w = W(), v = w.KOR_V, m; if (v == null) { [].some.call(w.document.scripts, function (s) { m = /KOR_V\s*=\s*'([^']+)'/.exec(s.textContent); return !!m; }); v = m && m[1]; } if (!v) return; var l = w.document.createElement('link'); l.rel = 'prefetch'; l.href = 'design/case_files/korail.html?v=' + v; w.document.head.appendChild(l); w.fetch(l.href).catch(function () {});
+      if (!w.document.getElementById('un-kpre')) { var f = w.document.createElement('iframe'); f.id = 'un-kpre'; f.src = l.href; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');   // 12-17 사용자 "1분 15초 흰 화면 비는 오류": 글만 미리 받으면 그림이 늦어 4초 흰 화면 → 보이지 않는 창으로 그림까지 미리 받음
+        f.style.cssText = 'position:fixed;left:-3000px;top:0;width:1470px;height:900px;opacity:0;pointer-events:none;border:0'; w.document.body.appendChild(f); }
+    } catch (e) {}
   }
   function korailWin() { var d = D(), f = d && d.querySelector('#detail iframe.kframe'); try { var w = f && f.contentWindow; return w && w.document && w.document.readyState === 'complete' && w.document.getElementById('d-title') ? w : null; } catch (e) { return null; } }
   function lotteWin() { var d = D(), f = d && d.querySelector('#detail iframe.lframe'); try { var w = f && f.contentWindow; return w && w.DECK && w.DECK.scenes ? w : null; } catch (e) { return null; } }
@@ -318,8 +321,9 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     until(function () { var a = d.querySelectorAll('.thread .ans'), x = a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('대표 프로젝트') > -1 && x.querySelector('.nextq button') ? x : null; }, id, 20000)
       .then(function (a) { ans = a; if (!a) throw 'stop'; return glide(a.closest('.thread'), a.closest('.thread').scrollHeight, 500, id); })
       .then(function () { return wait(500, id); })
-      .then(function () { var c = ans.querySelector('[data-open="korail"]') || [].filter.call(ans.querySelectorAll('button, a'), function (b) { return /코레일톡/.test(b.textContent); })[0]; if (c) c.click(); korailTidy(id); return until(korailWin, id, 15000); })   // 코레일톡 카드
-      .then(function () { return wait(1000, id); })
+      .then(function () { var c = ans.querySelector('[data-open="korail"]') || [].filter.call(ans.querySelectorAll('button, a'), function (b) { return /코레일톡/.test(b.textContent); })[0]; var dt = d.getElementById('detail'); if (dt) { dt.style.transition = 'none'; dt.style.opacity = '0'; }   // 12-17 내용이 다 뜰 때까지 상세를 숨겨 흰 화면을 안 보임
+        if (c) c.click(); korailTidy(id); return until(korailWin, id, 15000); })   // 코레일톡 카드
+      .then(function () { var dt = d.getElementById('detail'); if (dt) { dt.style.transition = 'opacity .35s cubic-bezier(.22,1,.36,1)'; dt.style.opacity = '1'; setTimeout(function () { dt.style.transition = ''; dt.style.opacity = ''; }, 450); } return wait(1000, id); })
       .then(function () { var g = d.getElementById('g-ai'); if (g) g.click(); return until(function () { var h = d.getElementById('hgb'), b = h && h.classList.contains('on') && h.querySelector('.hgb-see'); return b && !b.hidden ? b : null; }, id, 6000); })
       .then(function (b) { if (!b) throw 'stop'; return wait(500, id).then(function () { try { var S = W().HG_SEE; if (S && !S.__un) { S.__un = 1; S.grab = function () { return null; }; } } catch (e) {} b.click(); }); })   // 화면 물어보기(발표는 답이 고정이라 화면 찍기 2.5초를 건너뜀)
       .then(function () { return until(function () { var h = d.getElementById('hgb'), a = h && h.querySelectorAll('.ans'), x = a && a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('6.4초') > -1 && x.querySelector('.nextq button'); }, id, 30000); })
