@@ -24,13 +24,14 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   var QS = [
     { line: '한정민은 어떤 사람이야?', src: 'snd/ask.m4a?v=1217', wt: [0, .86, 1.28], end: 2.12 },
     { line: '이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?', src: 'snd/ask2.m4a?v=1217', wt: [0, .22, 1.35, 1.67, 2.63, 2.99, 3.59], end: 4.05 },
+    { line: '대표 프로젝트가 뭐야?', src: 'snd/ask5.m4a?v=1217', wt: [0, .42, 1.08], end: 1.62 },   // 12-17 사용자 "대표 프로젝트 물어보면 롯데시네마 주고 거기 들어가서 사이드 쳇에서 허기가 설명해주는 걸로 하자"(HPP2)
     { line: '이력서랑 자기소개서 줘', src: 'snd/ask3.m4a?v=1217', wt: [0, .8, 1.8], end: 2.25 },
     { line: 'Hi', src: 'snd/ask4.m4a?v=1217', wt: [0], end: .45 }   // 12-17 사용자 "영어로 질문하는 것 까지 넣어서 딱 지금 초로 만들자 질문은 Hi로 해줘"   // 12-17 사용자 "영상 꺼지면 자동으로 X 눌러서 영상 닫고 이력서 자소서 달라고 해주면 이력서 주는 거 해주고 이력서 미리보기 눌렀다가 다운로드 하는 것 까지"
   ];
   QS.forEach(function (q) { q.au = new Audio(q.src); q.au.preload = 'auto'; });
   var step = 0, cur = QS[0], LINE = cur.line, AU = cur.au, WT = cur.wt, END = cur.end, ac = null, an = null, buf = null;
   function pick(n) { cur = QS[n]; LINE = cur.line; AU = cur.au; WT = cur.wt; END = cur.end; step = n + 1; }
-  function after(n) { if (n === 0) tour(); else if (n === 1) tour2(); else if (n === 2) tour3(); else tour4(); }
+  function after(n) { if (n === 0) tour(); else if (n === 1) tour2(); else if (n === 2) tourP(); else if (n === 3) tour3(); else tour4(); }
   var run = false, T = [];
 
   function W() { try { return F.contentWindow; } catch (e) { return null; } }
@@ -210,7 +211,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { var v = ans.querySelector('.hs-vid .hs-vb'); if (v) v.click(); return vidEnd(id); })   // 영상 크게 보기(사이트 기능 그대로) → 끝날 때까지
         .then(function () { return wait(400, id); })
         .then(function () { var x = D().querySelector('.hs-vlb-x'); if (x) x.click(); return wait(700, id); })   // X로 닫음
-        .then(function () { voiced(2); })                                                             // 세 번째 질문
+        .then(function () { voiced(2); })                                                             // 세 번째 질문(12-17 대표 프로젝트)
         .catch(function () {});
     })();
   }
@@ -252,7 +253,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 1500, id) : null; })
         .then(function () { return wait(500, id); })
         .then(function () { var x = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-acts [data-hg4d-x]'); if (x) x.click(); return wait(600, id); })
-        .then(function () { voiced(3); })                                                             // 12-17 영어로 Hi
+        .then(function () { voiced(4); })                                                             // 12-17 영어로 Hi
         .catch(function () {});
     })();
   }
@@ -267,6 +268,40 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       var sc = ans.closest('.thread');
       wait(300, id).then(function () { return glide(sc, sc.scrollHeight, 800, id); }).catch(function () {});
     })();
+  }
+
+  /* 12-17 대표 프로젝트(HPP2): 답의 롯데시네마 카드를 누름 → 발표 웹이 뜨면 첫 질문 장 · 뒤 장 그림 미리 받기 → 위 허기 버튼으로 오른쪽 대화 창 →
+     "이 프로젝트 설명해 줘"를 써서 보냄 → 설명 문장마다 왼쪽 발표 웹 장을 넘김(SYNCL) → 창 · 상세를 닫고 이력서 질문. 이 부분 약 20초(사용자) */
+  function lotteWin() { var d = D(), f = d && d.querySelector('#detail iframe.lframe'); try { var w = f && f.contentWindow; return w && w.DECK && w.DECK.scenes ? w : null; } catch (e) { return null; } }
+  function deckTo(id) {
+    var w = lotteWin(); if (!w) return; var K = w.DECK, ids = K.scenes.map(function (x) { return x.el && x.el.id; }), n = ids.indexOf(id) + 1;
+    if (n < 1) return; var cur = K.step(); if (cur === n) return; try { K.sw(n, n > cur ? 1 : -1); } catch (e) {}
+  }
+  function typeIn(I, text, cps) {   // 대화 창 입력칸에 사람처럼 써 넣음
+    var w = W(), n = 0;
+    return new Promise(function (res) { (function f() { n++; I.value = text.slice(0, n); I.dispatchEvent(new w.Event('input', { bubbles: true }));
+      if (n < text.length) at(1000 / cps * (text[n - 1] === ' ' ? 1.5 : 1), f); else res(); })(); });
+  }
+  function until(test, id, lim) {   // 조건이 될 때까지(최대 lim ms)
+    var t0 = Date.now();
+    return new Promise(function (res, rej) { (function f() { if (id !== tourId) return rej('stop'); var v = null; try { v = test(); } catch (e) {} if (v) return res(v); if (Date.now() - t0 > (lim || 15000)) return res(null); at(120, f); })(); });
+  }
+  function tourP() {
+    var id = ++tourId, d = D(), ans = null;
+    until(function () { var a = d.querySelectorAll('.thread .ans'), x = a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('대표 프로젝트') > -1 && x.querySelector('.nextq button') ? x : null; }, id, 20000)
+      .then(function (a) { ans = a; if (!a) throw 'stop'; return glide(a.closest('.thread'), a.closest('.thread').scrollHeight, 500, id); })
+      .then(function () { return wait(500, id); })
+      .then(function () { var c = ans.querySelector('[data-open="lotte"]') || [].filter.call(ans.querySelectorAll('button, a'), function (b) { return /롯데시네마/.test(b.textContent); })[0]; if (c) c.click(); return until(lotteWin, id, 15000); })   // 롯데시네마 카드
+      .then(function (w) { if (w) { try { w.DECK.go(w.DECK.N); } catch (e) {} deckTo('smv'); } return wait(900, id); })   // 안내 글 대신 첫 질문 장
+      .then(function () { var g = d.getElementById('g-ai'); if (g) g.click(); return until(function () { var h = d.getElementById('hgb'); return h && !h.hidden && h.classList.contains('on') && h.querySelector('.hgb-in'); }, id, 6000); })
+      .then(function (I) { if (!I) throw 'stop'; return wait(350, id).then(function () { return typeIn(I, LINEL, 24); }).then(function () { return I; }); })
+      .then(function (I) { return wait(200, id).then(function () { SYNCL = function (i) { if (id === tourId && ANSWERL[i]) deckTo(ANSWERL[i].sc); }; var F = I.form; if (F.requestSubmit) F.requestSubmit(); else F.dispatchEvent(new (W().Event)('submit', { bubbles: true, cancelable: true })); }); })
+      .then(function () { return until(function () { var h = d.getElementById('hgb'), a = h && h.querySelectorAll('.ans'), x = a && a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('7개를 만들었어요') > -1 && x.querySelector('.nextq button'); }, id, 60000); })
+      .then(function () { SYNCL = null; return wait(1300, id); })                                     // 마지막 문장 읽을 시간
+      .then(function () { var x = d.querySelector('#hgb .hgb-x'); if (x) x.click(); return wait(600, id); })
+      .then(function () { var c = d.querySelector('#detail [data-close]'); if (c) c.click(); return wait(700, id); })
+      .then(function () { voiced(3); })                                                               // 이력서 질문
+      .catch(function () { SYNCL = null; });
   }
 
   /* 12-10 사용자 "https://hangnar.github.io/hjm-presentation/ 이 링크를 영상화해서 보여줄 건데 일단 뺄 거 다 뺄 거라서 넣어만 줘":
@@ -289,7 +324,8 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (k === 'm' || k === 'ㅡ' || k === ' ') { e.preventDefault(); scenario(); }
     else if (k === 'r' || k === 'ㄱ') { e.preventDefault(); restart(); }
     else if (k === 'n' || k === 'ㅜ') { e.preventDefault(); tourId++; voiced(1); }   // 12-17 두 번째 질문 바로
-    else if (k === 'b' || k === 'ㅠ') { e.preventDefault(); tourId++; voiced(2); }   // 12-17 세 번째 질문(이력서) 바로
+    else if (k === 'l' || k === 'ㅣ') { e.preventDefault(); tourId++; voiced(2); }   // 12-17 대표 프로젝트(롯데시네마) 바로
+    else if (k === 'b' || k === 'ㅠ') { e.preventDefault(); tourId++; voiced(3); }   // 12-17 이력서 바로
     else if (k === 'escape' && PT.classList.contains('on')) { e.preventDefault(); ptClose(); }
   }
   document.addEventListener('keydown', key);
@@ -314,19 +350,39 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   var ANSWER4 = [{ t: "Hi, I am Hugi, an AI guide representing Han Jungmin's UX/UI service planning portfolio." }];
   function isQ4(q) { return /^\s*hi[\s!.~]*$/i.test(String(q || '')); }
   /* 12-17 사용자 "LLM 하단에 나오는 다음 질문 추천 버튼도 질문에 맞게 지정해줘": 답마다 다음 질문 버튼 = 이어지는 질문(이력서 · Hi 답은 실제 허기 추천 그대로) */
-  var NEXTS = { 1: ['이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?'], 2: ['이력서랑 자기소개서 줘'], 3: ['연락은 어떻게 해요?'], 4: ['What was the Korail Talk project?'] };
+  /* 12-17 대표 프로젝트(HPP2) 사용자 "대표 프로젝트 코레일톡이랑 페럴렉스도 넣어줘 지금 제일 대표는 롯시니깐 롯시 설명을 해주고" · "영상 길이 20초 생각하고 있어":
+     첫 화면 답 = 프로젝트 카드 세 장(롯데시네마 맨 앞) → 롯데시네마 상세 → 오른쪽 대화 창에서 설명, 문장마다 왼쪽 발표 웹 장을 넘김. 내용은 허기가 학습한 롯데시네마 자료(kb/lotte.json) 사실만 */
+  var ANSWERP = [
+    { t: '한정민 님의 대표 프로젝트는 롯데시네마 앱 UX/UI 개선, 코레일톡 UX 개선, PARALLAX 세 가지예요.' },
+    { t: '그중 가장 대표하는 롯데시네마를 열어서 설명해 드릴게요.' }
+  ];
+  var SHOWP = ['projects:lotte,korail,parallax'];
+  var LINEL = '지금 보고 있는 화면은 어떤 화면이야?';   // 12-17 사용자 "사이드 쳇 열 때 허기 설명 나오기 전에 채팅창에 지금 보고 있는 화면은 어떤 화면인 지 물어보게 해줘"
+  var ANSWERL = [   // sc = 이 문장일 때 왼쪽 발표 웹에 띄울 장. 12-17 사용자 "전부 다 안해줘도 돼 초반 문제정의부분이랑 사용성테스트 1차 표랑 화면 나오는 부분 2차 개선안 설명글 부분 정도면 돼"
+    { sc: 'smv', t: '지금 보고 계신 화면은 롯데시네마 앱 UX/UI 개선 프로젝트의 발표 웹이에요.' },
+    { sc: 's3', t: '이 프로젝트는 특별관 수요는 늘었는데 롯데시네마 앱이 그 수요를 예매로 잇지 못하는 이유를 찾는 데서 시작했어요.' },
+    { sc: 'sdi', t: '1차 사용성 테스트에서 스페셜관을 비교하는 미션 성공률은 6%였고, 지점명과 관 이름을 알아야만 고를 수 있는 화면 구조가 원인이었어요.' },
+    { sc: 'sbm', t: '그래서 요구사항을 특별관 · 영화 · 영화관 탐색 세 방향으로 정리하고, 벤치마킹한 화면을 바탕으로 2차 개선 화면 7개를 만들었어요.' }
+  ];
+  var SYNCL = null;   // 설명 문장이 시작될 때 부름(장 넘기기)
+  function isQP(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /대표/.test(k) && /프로젝트/.test(k); }
+  function isQL(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /지금보(고있)?는화면/.test(k) && /(어떤|설명|뭐)/.test(k) || /이프로젝트/.test(k) && /설명/.test(k); }
+  var NEXTS = { 1: ['이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?'], 2: ['대표 프로젝트가 뭐야?'], 3: ['연락은 어떻게 해요?'], 4: ['What was the Korail Talk project?'], 5: ['이력서랑 자기소개서 줘'], 6: ['이력서랑 자기소개서 줘'] };
   function isQ3(q) { var k = String(q || '').replace(/\s/g, ''); return /이력서/.test(k) && /(자기소개서|자소서)/.test(k) && /(줘|주세요|받|보내)/.test(k); }
   function isQ2(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /차별/.test(k) && /(LLM|포트폴리오)/i.test(k); }
   function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /한정민/.test(k) && /(소개|어떤사람)/.test(k); }   // 12-17 "한정민은 어떤 사람이야?"도 고정 답
   function fixedAnswer(w, two) {
-    var k = two === 4 ? 4 : two === 3 ? 3 : two ? 2 : 1, ANSWER = [null, ANS1, ANSWER2, ANSWER3, ANSWER4][k], MOOD = (k === 2 || k === 3) ? 'sure' : 'welcome', SHOW = k === 1 ? ['profile'] : [], FILE = k === 3 ? { kind: 'resume_pair', name: '한정민_이력서·자기소개서', content: '' } : null, NEXT = NEXTS[k];
+    var k = two === 6 ? 6 : two === 5 ? 5 : two === 4 ? 4 : two === 3 ? 3 : two ? 2 : 1, ANSWER = [null, ANS1, ANSWER2, ANSWER3, ANSWER4, ANSWERP, ANSWERL][k], MOOD = (k === 2 || k === 3 || k > 4) ? 'sure' : 'welcome', SHOW = k === 1 ? ['profile'] : k === 5 ? SHOWP : [], FILE = k === 3 ? { kind: 'resume_pair', name: '한정민_이력서·자기소개서', content: '' } : null, NEXT = NEXTS[k];
     var enc = new w.TextEncoder(), evs = [], t = 0;
     function ev(o, ms) { evs.push([t += ms, 'data: ' + JSON.stringify(o) + '\n\n']); }
     ev({ p: [] }, 0); ev({ m: MOOD }, 120);
     var done = [];
     t += 450;   // 생각하는 시간(12-17 1분 30초 맞추려 700 → 450)
-    ANSWER.forEach(function (a) {
-      for (var i = 11; i < a.t.length + 11; i += 11) {   // 문장을 열한 글자씩 흘려 씀(12-17 여덟 → 열한)
+    var SL = k === 6, ST = SL ? 5 : 11, marks = [];   // 롯데시네마 설명은 다섯 글자씩 · 문장 사이 짧게 쉼(장이 넘어감)
+    ANSWER.forEach(function (a, ai) {
+      if (SL && ai) t += 380;
+      marks.push(t);
+      for (var i = ST; i < a.t.length + ST; i += ST) {   // 문장을 열한 글자씩 흘려 씀(12-17 여덟 → 열한)
         var part = done.concat([{ form: 'p', text: a.t.slice(0, i), mood: MOOD }]);
         ev({ p: part }, 70);
       }
@@ -337,6 +393,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     var stream = new w.ReadableStream({ start: function (c) {
       evs.forEach(function (e) { setTimeout(function () { try { c.enqueue(enc.encode(e[1])); } catch (x) {} }, e[0]); });
       setTimeout(function () { try { c.close(); } catch (x) {} }, t + 60);
+      if (SL && SYNCL) marks.forEach(function (m, i) { setTimeout(function () { if (SYNCL) SYNCL(i); }, Math.max(0, m - 200)); });   // 문장보다 조금 먼저 장을 넘김
     } });
     return w.Promise.resolve(new w.Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } }));
   }
@@ -344,7 +401,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (!w || w.__hgFixed || !w.fetch) return; w.__hgFixed = true;
     var orig = w.fetch;
     w.fetch = function (u, o) {
-      try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ2(JSON.parse(o.body).q)) return fixedAnswer(w, true); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ3(JSON.parse(o.body).q)) return fixedAnswer(w, 3); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ4(JSON.parse(o.body).q)) return fixedAnswer(w, 4); } catch (e) {}
+      try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ2(JSON.parse(o.body).q)) return fixedAnswer(w, true); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ3(JSON.parse(o.body).q)) return fixedAnswer(w, 3); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ4(JSON.parse(o.body).q)) return fixedAnswer(w, 4); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQL(JSON.parse(o.body).q)) return fixedAnswer(w, 6); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQP(JSON.parse(o.body).q)) return fixedAnswer(w, 5); } catch (e) {}
       return orig.apply(this, arguments);
     };
   }
