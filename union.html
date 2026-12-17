@@ -103,11 +103,11 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     function stepF() { if (done) return; goal = an ? level() : .35 + .25 * Math.sin(performance.now() / 90); show(); pid = requestAnimationFrame(stepF); }
     function finish() {
       if (done) return; done = true; cancelAnimationFrame(pid); fill(LINE); goal = 0;
-      at(500, function () { var g = glow(); if (g) g.classList.remove('on'); });
-      at(1100, function () { cancelAnimationFrame(raf); var g = glow(); if (g) { g.style.transform = ''; if (g.firstChild) g.firstChild.style.opacity = 0; } send(); run = false; after(n); });
+      at(350, function () { var g = glow(); if (g) g.classList.remove('on'); });
+      at(700, function () { cancelAnimationFrame(raf); var g = glow(); if (g) { g.style.transform = ''; if (g.firstChild) g.firstChild.style.opacity = 0; } send(); run = false; after(n); });
     }
     AU.onended = finish;
-    at(700, function () {
+    at(450, function () {
       AU.currentTime = 0;
       var p = AU.play();
       if (p && p.then) p.then(function () { stepF(); }, function () { done = true; run = false; typed(n); });
@@ -166,10 +166,10 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { return glide(sc, yOf(bd, sc) - 150, 900, id); })                       // 1. 카드 탭 쪽으로
         .then(function () { return wait(350, id); })
         .then(function () { var m = pf.querySelector('.hs-cv-more'); if (m && m.getAttribute('aria-expanded') !== 'true') m.click(); return wait(600, id); })   // 2. 이력서 전체 보기
-        .then(function () { var pn = pf.querySelector('.hs-pf-pn'); return glide(sc, yOf(pn, sc) + pn.offsetHeight - sc.clientHeight + 90, 2300, id); })   // 이력서 끝까지 천천히
+        .then(function () { var pn = pf.querySelector('.hs-pf-pn'); return glide(sc, yOf(pn, sc) + pn.offsetHeight - sc.clientHeight + 90, 1900, id); })   // 이력서 끝까지 천천히
         .then(function () { return wait(400, id); })
         .then(function () { return glide(sc, sc.scrollHeight, 1000, id); })                         // 3. 위로 올리지 않고 그대로 맨 아래로(12-17 사용자 "위로 올리지 말고 내려가면 그대로 냅두고 설명 끝나면 다음질문 자동으로")
-        .then(function () { return wait(900, id); })
+        .then(function () { return wait(600, id); })
         .then(function () { voiced(1); })                                                             // 6. 두 번째 질문(12-17)
         .catch(function () {});
     })();
@@ -208,7 +208,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { return wait(900, id); })
         .then(function () { var v = ans.querySelector('.hs-vid .hs-vb'); if (v) v.click(); return vidEnd(id); })   // 영상 크게 보기(사이트 기능 그대로) → 끝날 때까지
         .then(function () { return wait(400, id); })
-        .then(function () { var x = D().querySelector('.hs-vlb-x'); if (x) x.click(); return wait(1000, id); })   // X로 닫음
+        .then(function () { var x = D().querySelector('.hs-vlb-x'); if (x) x.click(); return wait(700, id); })   // X로 닫음
         .then(function () { voiced(2); })                                                             // 세 번째 질문
         .catch(function () {});
     })();
@@ -237,17 +237,17 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       wait(500, id).then(function () { return glide(sc, sc.scrollHeight, 900, id); })
         .then(function () { return wait(600, id); })
         .then(function () { var f = ans.querySelector('.hg4d-fo'); if (f) f.click(); return wait(1300, id); })   // 이력서 미리보기
-        .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 2400, id) : null; })   // 미리보기 안을 끝까지 천천히
+        .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 2000, id) : null; })   // 미리보기 안을 끝까지 천천히
         .then(function () { return wait(500, id); })
-        .then(function () { var b = d.querySelector('.hg4d-fv:not([hidden]) .hg4d-fv-dl'); if (b) b.click(); return wait(1500, id); })   // 받기
+        .then(function () { var b = d.querySelector('.hg4d-fv:not([hidden]) .hg4d-fv-dl'); if (b) b.click(); return wait(1000, id); })   // 받기
         /* 12-17 사용자 "다음으로 설정에서 영어로 바꿔서 언어 바꾸면 해당 화면에 맞게 바뀌게 해줘 그래서 이력서 한 번 더 클릭해서 미리보기 보여주고 이력서 영어로 바뀐 것 같이 보여줘":
            미리보기 닫기 → 메뉴 → 설정 → 언어 English(사이트 기능 그대로 화면 글이 바뀜) → 메뉴 닫기 → 이력서 다시 열어 보기(영어판) */
-        .then(function () { var x = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-acts [data-hg4d-x]'); if (x) x.click(); return wait(800, id); })
-        .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(900, id); })
-        .then(function () { var g = d.getElementById('g-set'); if (g) { g.inert = false; g.click(); } return wait(1000, id); })
-        .then(function () { enPdf(); var b = d.querySelector('#nv4-set .nv4-seg[data-k="lang"] button[data-v="en"]'); if (b) b.click(); return wait(1800, id); })
-        .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(1000, id); })
-        .then(function () { var f = ans.querySelector('.hg4d-fo'); if (f) f.click(); return wait(1400, id); })   // 이력서 다시 열어 보기(영어)
+        .then(function () { var x = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-acts [data-hg4d-x]'); if (x) x.click(); return wait(600, id); })
+        .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(750, id); })
+        .then(function () { var g = d.getElementById('g-set'); if (g) { g.inert = false; g.click(); } return wait(850, id); })
+        .then(function () { enPdf(); var b = d.querySelector('#nv4-set .nv4-seg[data-k="lang"] button[data-v="en"]'); if (b) b.click(); return wait(1400, id); })
+        .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(800, id); })
+        .then(function () { var f = ans.querySelector('.hg4d-fo'); if (f) f.click(); return wait(1100, id); })   // 이력서 다시 열어 보기(영어)
         .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 2600, id) : null; })
         .catch(function () {});
     })();
