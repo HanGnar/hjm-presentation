@@ -349,11 +349,24 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
           w.scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) w.requestAnimationFrame(f); else res(); })(w.performance.now());
       });
     }
-    function tab(t) { var b = [].filter.call(d.querySelectorAll('#projects button'), function (x) { return x.textContent.trim() === t && x.offsetParent; })[0]; if (b) b.click(); }
+    /* 12-17 사용자 "프로젝트 영역 오른쪽 버튼 검정 부분 자꾸 나가잖아": 오른쪽 대화 창이 열려 화면이 줄어든 상태에서 사이트가 줄어든 크기로 자리를 재서
+       검정 표시가 버튼마다 왼쪽으로 밀림 → 이 발표 페이지에서만 줄어든 비율을 되돌려 버튼 자리에 맞춰 옮김(실제 사이트는 그대로) */
+    var thCur = null;
+    function thumbTo(b, anim) {
+      var seg = d.getElementById('filter'), th = seg && seg.querySelector('.pj-thumb'); if (!th || !b) return;
+      var s = seg.getBoundingClientRect(), k = (s.width / (seg.offsetWidth || s.width)) || 1, r = b.getBoundingClientRect(), L = (r.left - s.left) / k, Wd = r.width / k;
+      try { th.getAnimations().forEach(function (a) { a.cancel(); }); } catch (e) {}
+      th.style.left = L + 'px'; th.style.width = Wd + 'px';
+      if (anim && thCur) th.animate([{ left: thCur.L + 'px', width: thCur.W + 'px' }, { left: L + 'px', width: Wd + 'px' }], { duration: 520, easing: 'cubic-bezier(.34,1.3,.64,1)' });
+      thCur = { L: L, W: Wd };
+    }
+    function tab(t) { var bs = [].filter.call(d.querySelectorAll('#projects button'), function (x) { return x.offsetParent; }), b = bs.filter(function (x) { return x.textContent.trim() === t; })[0];
+      if (!thCur) thumbTo(bs.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0], false);
+      if (b) { b.click(); thumbTo(b, true); } }
     wait(500, id)
       .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(650, id); })
       .then(function () { var b = d.querySelector('button[data-scroll="projects"][data-t="all"]'); if (b) b.click();
-        [].forEach.call(d.querySelectorAll('#projects img'), function (im) { try { im.loading = 'eager'; im.decode().catch(function () {}); } catch (e) {} });   // 12-17 숨은 분류 카드 그림도 미리 받음(누를 때 빈 회색 카드 오류)
+        [].forEach.call(d.querySelectorAll('#projects img, #about img, img[loading="lazy"]'), function (im) { try { im.loading = 'eager'; im.decode().catch(function () {}); } catch (e) {} });   // 12-17 숨은 분류 카드 그림도 미리 받음(누를 때 빈 회색 카드 오류)
         return wait(1200, id); })   // 프로젝트 전체 보기
       .then(function () { return until(function () { var g = d.getElementById('g-ai'); return g && g.offsetParent ? g : null; }, id, 4000); })
       .then(function (g) { if (g) g.click(); return until(function () { var h = d.getElementById('hgb'); return h && h.classList.contains('on') ? h : null; }, id, 4000); })
@@ -374,7 +387,8 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       .then(function () { return wait(300, id); })
       .then(function () { var t = d.getElementById('ab-tab-1'); if (t) t.click(); return wait(1100, id); })   // 키워드: AI 역량
       .then(function () { var t = d.getElementById('ab-tab-2'); if (t) t.click(); return wait(1100, id); })   // 키워드: 툴
-      .then(function () { return wglide(d.documentElement.scrollHeight, 3700); })                            // 이력 지나 맨 아래 연락 창
+      .then(function () { var ct = [].filter.call(d.querySelectorAll('#contact h1, #contact h2, #contact h3'), function (h) { return h.offsetParent; })[0], cf = d.getElementById('cf');   // 12-17 사용자 "끝까지 내리지 말고 … 저기서 멈추고 다음 내용": 맨 아래까지 갔다 올라오지 않고 연락 창 제목 자리(HPP4 장면 시작 자리와 같음)에서 멈춤
+        return wglide(ct ? Y(ct) - 66 : cf ? Y(cf) - 160 : d.documentElement.scrollHeight, 3200); })                       // 이력 지나 연락 창
       .then(function () { d.documentElement.style.scrollBehavior = hb; if (typeof window.HG_UNION_NEXT4 === 'function') window.HG_UNION_NEXT4(id); })   // 12-17 이어 받을 자리: HPP4 연락 흐름
       .catch(function () { try { d.documentElement.style.scrollBehavior = hb; } catch (e) {} });
   }
