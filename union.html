@@ -174,6 +174,17 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     })();
   }
 
+  /* 12-17 사용자 "답변 밑에 영상 시트 나오게 하고 클릭하게 해줘 영상은 이따 줄게": 두 번째 답 글 아래에 사이트와 같은 영상 상자(.hs-vid)를 넣고,
+     맨 아래로 내려간 뒤 저절로 눌러 사이트의 크게 보기로 재생. 영상은 vid/q2.mp4 · 그림 vid/q2.jpg만 바꾸면 됨(지금은 임시 '영상 자리'), 길이 · 크기는 VID2 */
+  var VID2 = { src: '/hjm-presentation/vid/q2.mp4?v=1217', poster: '/hjm-presentation/vid/q2.jpg?v=1217', w: 1920, h: 1080, dur: '0:05', alt: '헝그리한정민 포트폴리오' };
+  function vidBox(ans) {
+    var bd = ans.querySelector('.body'); if (!bd || bd.querySelector('.hs-vid')) return;
+    var d = D(), fg = d.createElement('figure'); fg.className = 'hs-vid';
+    fg.innerHTML = '<button class="hs-vb" type="button" data-hsv="union-q2" data-src="' + VID2.src + '" data-w="' + VID2.w + '" data-h="' + VID2.h + '" data-t="' + VID2.alt + '" aria-label="' + VID2.alt + ' 영상 크게 보기">'
+      + '<img src="' + VID2.poster + '" alt=""><span class="hs-vb-play hs-glass" aria-hidden="true"><span class="ms">play_arrow</span></span>'
+      + '<span class="hs-vb-dur hs-glass" aria-hidden="true">' + VID2.dur + '</span></button>';
+    bd.appendChild(fg);
+  }
   /* 12-17 두 번째 답(차별성) 뒤: 답 · 근거 카드가 다 나오면 답이 화면에 다 보이게 맨 아래로 천천히 */
   function tour2() {
     var id = ++tourId, tries = 0;
@@ -183,7 +194,11 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       if (!(ans && ans.textContent.indexOf('차별점') > -1 && ans.querySelector('.nextq button'))) { if (++tries < 150) at(200, ready); return; }
       var sc = ans.closest('.thread'), stop = function () { tourId++; };
       d.addEventListener('wheel', stop, { once: true, passive: true }); d.addEventListener('pointerdown', stop, { once: true });
-      wait(900, id).then(function () { return glide(sc, sc.scrollHeight, 1600, id); }).catch(function () {});
+      vidBox(ans);
+      wait(700, id).then(function () { return glide(sc, sc.scrollHeight, 1400, id); })
+        .then(function () { return wait(1500, id); })
+        .then(function () { var v = ans.querySelector('.hs-vid .hs-vb'); if (v) v.click(); })   // 영상 크게 보기(사이트 기능 그대로)
+        .catch(function () {});
     })();
   }
 
