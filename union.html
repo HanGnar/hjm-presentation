@@ -333,6 +333,50 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       .catch(function () {});
   }
 
+  /* 12-17 HPP3 사용자 "HPP2 영상 파트 끝나면 자연스럽게 연결해서 … 20초 내외"(원테이크, tour4 끝 HG_UNION_NEXT3):
+     첫 화면 대화 → 메뉴 '프로젝트 전체 보기' → 위 허기로 오른쪽 대화 창 → 질문 써서 보냄(고정 답) → 분류 버튼 대표 · 협업 · 기획 · 화면 설계 하나씩 → AI는 조금 더 오래 →
+     대화 창 닫기 → 아래로 내려 소개 사진 → 역량(내리는 중 키워드 탭이 기획 → AI → 툴로 바뀜) → 맨 아래 연락 창(빈 칸) → HG_UNION_NEXT4(HPP4) */
+  function tourH(id) {
+    if (id !== tourId) return;
+    var d = D(), w = W(); if (!d || !w) return;
+    var hb = d.documentElement.style.scrollBehavior;
+    function Y(el) { return el ? el.getBoundingClientRect().top + w.scrollY : 0; }
+    function wglide(y, ms) {   // 사이트가 쿼크 모드라 scrollingElement가 body(높이 0 차이) → 창 스크롤로 직접
+      var y0 = w.scrollY, y1 = Math.max(0, Math.min(y, d.documentElement.scrollHeight - w.innerHeight)), t0 = 0;
+      return new Promise(function (res, rej) {
+        if (Math.abs(y1 - y0) < 2) return res();
+        (function f(now) { if (id !== tourId) return rej('stop'); if (!t0) t0 = now; var k = Math.min(1, (now - t0) / ms);
+          w.scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) w.requestAnimationFrame(f); else res(); })(w.performance.now());
+      });
+    }
+    function tab(t) { var b = [].filter.call(d.querySelectorAll('#projects button'), function (x) { return x.textContent.trim() === t && x.offsetParent; })[0]; if (b) b.click(); }
+    wait(500, id)
+      .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(650, id); })
+      .then(function () { var b = d.querySelector('button[data-scroll="projects"][data-t="all"]'); if (b) b.click(); return wait(1200, id); })   // 프로젝트 전체 보기
+      .then(function () { return until(function () { var g = d.getElementById('g-ai'); return g && g.offsetParent ? g : null; }, id, 4000); })
+      .then(function (g) { if (g) g.click(); return until(function () { var h = d.getElementById('hgb'); return h && h.classList.contains('on') ? h : null; }, id, 4000); })
+      .then(function () { return wait(450, id); })
+      .then(function () { var I = input(); if (!I) throw 'stop'; I.focus(); return typeIn(I, LINEH, 16); })
+      .then(function () { return wait(250, id); })
+      .then(function () { send(); return until(function () { var h = d.getElementById('hgb'), a = h && h.querySelectorAll('.ans'), x = a && a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('플로레터') > -1 && x.querySelector('.nextq button'); }, id, 15000); })
+      .then(function () { return wait(700, id); })
+      .then(function () { tab('대표'); return wait(600, id); })
+      .then(function () { tab('협업'); return wait(600, id); })
+      .then(function () { tab('기획'); return wait(600, id); })
+      .then(function () { tab('화면 설계'); return wait(650, id); })
+      .then(function () { tab('AI'); return wait(2600, id); })                                         // AI는 조금 더 오래(영상 카드 재생)
+      .then(function () { var x = d.querySelector('#hgb .hgb-x'); if (x) x.click(); return wait(450, id); })   // 대화 창 닫기
+      .then(function () { d.documentElement.style.scrollBehavior = 'auto'; return wglide(Y(d.getElementById('about')) - 70, 1300); })   // 소개 사진
+      .then(function () { return wait(500, id); })
+      .then(function () { return wglide(Y(d.getElementById('ab-skills')) - 40, 1400); })     // 역량
+      .then(function () { return wait(300, id); })
+      .then(function () { var t = d.getElementById('ab-tab-1'); if (t) t.click(); return wait(1100, id); })   // 키워드: AI 역량
+      .then(function () { var t = d.getElementById('ab-tab-2'); if (t) t.click(); return wait(1100, id); })   // 키워드: 툴
+      .then(function () { return wglide(d.documentElement.scrollHeight, 3700); })                            // 이력 지나 맨 아래 연락 창
+      .then(function () { d.documentElement.style.scrollBehavior = hb; if (typeof window.HG_UNION_NEXT4 === 'function') window.HG_UNION_NEXT4(id); })   // 12-17 이어 받을 자리: HPP4 연락 흐름
+      .catch(function () { try { d.documentElement.style.scrollBehavior = hb; } catch (e) {} });
+  }
+  window.HG_UNION_NEXT3 = tourH;
 
   /* 12-10 사용자 "https://hangnar.github.io/hjm-presentation/ 이 링크를 영상화해서 보여줄 건데 일단 뺄 거 다 뺄 거라서 넣어만 줘":
      '포트폴리오 설명' 버튼을 누르면 발표 웹(같은 저장소 첫 화면)을 화면 가득 옅게 띄움(나중에 영상으로 바꿀 자리). Esc = 포트폴리오로 돌아옴 */
@@ -395,15 +439,19 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     { t: '코레일톡에서 예약된 승차권 조회 기능을 사용자가 기대하는 위치에서 찾기 어려운 문제를 다뤘어요.' },
     { t: '예약 조회 · 취소 · 장바구니를 나의 티켓으로 통합해서, 예약 내역 확인 시간을 24.5초에서 6.4초로 줄였어요.' }
   ];
+  /* 12-17 HPP3 사용자 "허기가 사이드 쳇 열어서 설명하다가 프로젝트 영역으로 가서 버튼 하나씩 눌러보고 AI 영역 조금 더 오래": 대화 창 질문 고정 답 = 12-17 실제 허기 답 그대로(프로젝트 화면 대화 창, 카드 네 장 · 다음 질문 세 개) */
+  var LINEH = '프로젝트 종류별로 보여줘';
+  var ANSWERH = [{ t: '한정민 님의 프로젝트는 코레일톡 UX 개선, PARALLAX, 롯데시네마 앱 UX/UI 개선, 플로레터까지 네 가지예요.' }];
+  function isQH(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /프로젝트/.test(k) && /종류/.test(k); }
   var SYNCL = null;   // 설명 문장이 시작될 때 부름(장 넘기기)
   function isQP(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /대표/.test(k) && /프로젝트/.test(k); }
   function isQL(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /지금보(고있)?는화면/.test(k) && /(어떤|설명|뭐)/.test(k) || /이프로젝트/.test(k) && /설명/.test(k); }
-  var NEXTS = { 1: ['이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?'], 2: ['대표 프로젝트가 뭐야?'], 3: ['연락은 어떻게 해요?'], 4: ['What was the Korail Talk project?'], 5: ['코레일톡 프로젝트에서 무엇을 개선했어?'], 6: ['코레일톡 개선 결과는 어땠어?'] };
+  var NEXTS = { 1: ['이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?'], 2: ['대표 프로젝트가 뭐야?'], 3: ['연락은 어떻게 해요?'], 4: ['What was the Korail Talk project?'], 5: ['코레일톡 프로젝트에서 무엇을 개선했어?'], 6: ['코레일톡 개선 결과는 어땠어?'], 7: ['코레일톡은 어떤 작업이에요?', '코레일톡 주 사용자는요?', 'PARALLAX 문제는요?'] };
   function isQ3(q) { var k = String(q || '').replace(/\s/g, ''); return /이력서/.test(k) && /(자기소개서|자소서)/.test(k) && /(줘|주세요|받|보내)/.test(k); }
   function isQ2(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /차별/.test(k) && /(LLM|포트폴리오)/i.test(k); }
   function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /한정민/.test(k) && /(소개|어떤사람)/.test(k); }   // 12-17 "한정민은 어떤 사람이야?"도 고정 답
   function fixedAnswer(w, two) {
-    var k = two === 6 ? 6 : two === 5 ? 5 : two === 4 ? 4 : two === 3 ? 3 : two ? 2 : 1, ANSWER = [null, ANS1, ANSWER2, ANSWER3, ANSWER4, ANSWERP, ANSWERL][k], MOOD = (k === 2 || k === 3 || k > 4) ? 'sure' : 'welcome', SHOW = k === 1 ? ['profile'] : k === 5 ? SHOWP : [], FILE = k === 3 ? { kind: 'resume_pair', name: '한정민_이력서·자기소개서', content: '' } : null, NEXT = NEXTS[k];
+    var k = two === 7 ? 7 : two === 6 ? 6 : two === 5 ? 5 : two === 4 ? 4 : two === 3 ? 3 : two ? 2 : 1, ANSWER = [null, ANS1, ANSWER2, ANSWER3, ANSWER4, ANSWERP, ANSWERL, ANSWERH][k], MOOD = (k === 2 || k === 3 || k > 4) ? 'sure' : 'welcome', SHOW = k === 1 ? ['profile'] : k === 5 ? SHOWP : k === 7 ? ['projects:korail,parallax,lotte,flo'] : [], FILE = k === 3 ? { kind: 'resume_pair', name: '한정민_이력서·자기소개서', content: '' } : null, NEXT = NEXTS[k];
     var enc = new w.TextEncoder(), evs = [], t = 0;
     function ev(o, ms) { evs.push([t += ms, 'data: ' + JSON.stringify(o) + '\n\n']); }
     ev({ p: [] }, 0); ev({ m: MOOD }, 120);
@@ -432,6 +480,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (!w || w.__hgFixed || !w.fetch) return; w.__hgFixed = true;
     var orig = w.fetch;
     w.fetch = function (u, o) {
+      try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQH(JSON.parse(o.body).q)) return fixedAnswer(w, 7); } catch (e) {}
       try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ2(JSON.parse(o.body).q)) return fixedAnswer(w, true); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ3(JSON.parse(o.body).q)) return fixedAnswer(w, 3); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ4(JSON.parse(o.body).q)) return fixedAnswer(w, 4); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQL(JSON.parse(o.body).q)) return fixedAnswer(w, 6); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQP(JSON.parse(o.body).q)) return fixedAnswer(w, 5); } catch (e) {}
       return orig.apply(this, arguments);
     };
