@@ -378,6 +378,95 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   }
   window.HG_UNION_NEXT3 = tourH;
 
+  /* 12-17 HG-UNCT 연락 창(HPP4): 사용자 "연락하기 영역에서 … 타이핑으로 작성 · 드롭다운은 채용 · 허기에게 적기 · PDF 더미 첨부 · 연락 보냈으면 맥 우측 상단에 지메일 알람 · 눌러서 채용 관련 연락 보기까지 20초 내외"
+     + HPP "원테이크 느낌": HPP3 흐름 끝(페이지 맨 아래, 빈 연락 창)에서 이어짐. 사이트 연락 창 기능 그대로 누르고, 보내기는 위 fetch에서 가로채 성공 답(메일 안 감).
+     맥 알림 · 지메일 화면은 발표 페이지 위에 얹는 장면(메일 내용 = 서버가 보내는 메일 형식 그대로, 보낸 값은 가로챈 요청에서 가져옴). C 키 = 이 장면 바로 */
+  var CT_SENT = null, CT_PDF = null, CT_NAME = '김하늘 · 샘플컴퍼니 인사팀', CT_MAIL = 'haneul.kim@example.com', CT_FILE = '채용공고_서비스기획.pdf';
+  function ctPdf() { if (CT_PDF) return Promise.resolve(CT_PDF); return fetch('doc/recruit_dummy.pdf').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return CT_PDF = b; }).catch(function () { return CT_PDF = new ArrayBuffer(54485); }); }
+  var GM_SVG = '<svg viewBox="0 0 48 36" width="100%" height="100%"><path d="M3 36h8V16L0 8v25a3 3 0 0 0 3 3z" fill="#4285f4"/><path d="M37 36h8a3 3 0 0 0 3-3V8l-11 8z" fill="#34a853"/><path d="M37 2v14l11-8V5c0-3.7-4.2-5.8-7.2-3.6z" fill="#fbbc04"/><path d="M11 16V2l13 9.75L37 2v14L24 25.75z" fill="#ea4335"/><path d="M0 5v3l11 8V2L7.2-.6C4.2-2.8 0-.7 0 5z" fill="#c5221f"/></svg>';
+  function ctIc(dd) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#444" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' + dd + '"/></svg>'; }
+  function ctEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ctCss() {
+    if (document.getElementById('un-ct-css')) return;
+    var F_ = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif', s = document.createElement('style'); s.id = 'un-ct-css';
+    s.textContent = '#un-nt{position:fixed;top:14px;right:14px;width:356px;z-index:2147483646;font-family:' + F_ + ';border-radius:20px;padding:13px 14px 14px;display:flex;gap:11px;background:rgba(242,242,244,.86);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);box-shadow:0 10px 34px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.12);transform:translateX(420px);transition:transform .55s cubic-bezier(.2,.9,.25,1),filter .15s,scale .15s,opacity .3s;color:#1d1d1f}'
+      + '#un-nt.on{transform:translateX(0)}#un-nt.dn{scale:.97;filter:brightness(.93)}#un-nt.gone{opacity:0}'
+      + '#un-nt .ic{width:38px;height:38px;flex:none;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}#un-nt .ic i{display:block;width:24px;height:18px}'
+      + '#un-nt .tx{flex:1;min-width:0}#un-nt .hd{display:flex;justify-content:space-between;font-size:12px;color:#6e6e73;margin-bottom:2px}'
+      + '#un-nt .t1{font-size:13.5px;line-height:1.35;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#un-nt .t2{font-size:13px;line-height:1.38;color:#3a3a3c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+      + '#un-gm{position:fixed;inset:0;z-index:2147483645;background:#f6f8fc;font-family:' + F_ + ';color:#1f1f1f;opacity:0;transform:scale(.985);transition:opacity .55s ease,transform .6s cubic-bezier(.2,.9,.25,1);display:grid;grid-template-columns:256px 1fr;grid-template-rows:64px 1fr}'
+      + '#un-gm.on{opacity:1;transform:none}'
+      + '#un-gm .g-top{grid-column:1/3;display:flex;align-items:center;padding:0 16px;gap:14px}#un-gm .g-hb{width:48px;height:48px;display:flex;align-items:center;justify-content:center}#un-gm .g-hb i{display:block;width:18px;height:12px;border-top:2px solid #444;border-bottom:2px solid #444;position:relative}#un-gm .g-hb i:after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid #444}'
+      + '#un-gm .g-lg{display:flex;align-items:center;gap:8px;width:190px;font-size:22px;color:#5f6368}#un-gm .g-lg i{display:block;width:30px;height:23px}'
+      + '#un-gm .g-sr{width:min(720px,50vw);height:48px;border-radius:24px;background:#e9eef6;display:flex;align-items:center;padding:0 20px;gap:14px;color:#5f6368;font-size:16px}#un-gm .g-sr b{display:block;width:15px;height:15px;border:2px solid #5f6368;border-radius:50%;position:relative}#un-gm .g-sr b:after{content:"";position:absolute;width:7px;border-top:2px solid #5f6368;right:-6px;bottom:-3px;transform:rotate(45deg)}'
+      + '#un-gm .g-av0{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#1a73e8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}'
+      + '#un-gm .g-nav{padding:8px 0 0 8px}#un-gm .g-cp{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 18px;border-radius:16px;background:#c2e7ff;font-size:14px;margin:0 0 14px 0}'
+      + '#un-gm .g-nav p{margin:0;height:32px;display:flex;align-items:center;padding:0 12px 0 26px;font-size:14px;border-radius:0 16px 16px 0;color:#1f1f1f;gap:16px}#un-gm .g-nav p span{margin-left:auto;font-size:12px}#un-gm .g-nav p.g-sel{background:#d3e3fd}'
+      + '#un-gm .g-main{background:#fff;border-radius:16px;margin:0 16px 16px 0;overflow:hidden;display:flex;flex-direction:column}'
+      + '#un-gm .g-tb{height:40px;display:flex;align-items:center;gap:22px;padding:0 20px;border-bottom:1px solid #f1f3f4}#un-gm .g-tb i.g-bk{display:block;border:0;border-left:2px solid #5f6368;border-bottom:2px solid #5f6368;width:11px;height:11px;transform:rotate(45deg);margin-left:4px}'
+      + '#un-gm .g-rd{padding:14px 0 0 72px;overflow:hidden}#un-gm .g-sj{font-size:22px;line-height:1.3;margin:0 0 14px;display:flex;align-items:center;gap:12px}#un-gm .g-sj span{font-size:12px;background:#ddd;padding:2px 6px;border-radius:4px;color:#444}'
+      + '#un-gm .g-fr{display:flex;align-items:flex-start;margin-left:-56px;gap:16px}#un-gm .g-av{width:40px;height:40px;border-radius:50%;background:#7b1fa2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}'
+      + '#un-gm .g-fn{font-size:14px;line-height:20px}#un-gm .g-fn small{font-size:12px;color:#5f6368}#un-gm .g-fn div{font-size:12px;color:#5f6368}#un-gm .g-tm{margin-left:auto;font-size:12px;color:#5f6368;padding-right:24px}'
+      + '#un-gm .g-bd{padding:14px 64px 0 0;font-size:15px;line-height:1.5;color:#111}#un-gm table{border-collapse:collapse;margin-bottom:10px}#un-gm td{padding:2px 12px 2px 0}#un-gm td:first-child{color:#666}'
+      + '#un-gm .g-ms{white-space:pre-wrap;padding:12px 16px;background:#f5f5f7;border-radius:12px;max-width:820px}#un-gm .g-at{margin:10px 0 2px;color:#666}#un-gm ul{margin:0;padding-left:20px}#un-gm ul a{color:#1a0dab;text-decoration:underline}'
+      + '#un-gm .g-ac{margin:14px 64px 0 0;padding-top:12px;border-top:1px solid #e8eaed;font-size:14px}#un-gm .g-card{margin-top:8px;width:196px;height:76px;border:1px solid #dadce0;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}#un-gm .g-card .g-pv{flex:1;background:#f1f3f4}#un-gm .g-card .g-nm{height:38px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#un-gm .g-card .g-nm i{flex:none;font-style:normal;font-size:9px;color:#fff;background:#ea4335;border-radius:3px;padding:2px 3px}';
+    document.head.appendChild(s);
+  }
+  function ctOff() { ['un-nt', 'un-gm'].forEach(function (k) { var e = document.getElementById(k); if (e) e.remove(); }); }
+  function ctNotify(sub, snip) {
+    ctCss(); var n = document.createElement('div'); n.id = 'un-nt';
+    n.innerHTML = '<div class="ic"><i>' + GM_SVG + '</i></div><div class="tx"><div class="hd"><span>Gmail</span><span>지금</span></div><div class="t1">' + ctEsc(sub) + '</div><div class="t2">' + ctEsc(snip) + '</div></div>';
+    document.body.appendChild(n); void n.offsetWidth; n.classList.add('on'); return n;
+  }
+  function ctGmail(sub, v, at) {
+    ctCss(); var g = document.createElement('div'), now = new Date(), h = now.getHours(), mm = ('0' + now.getMinutes()).slice(-2); g.id = 'un-gm';
+    var rows = [['이름 · 소속', v.name], ['회신 메일', v.mail], ['연락 목적', v.purpose], ['화면 언어', v.lang || 'ko'], ['보낸 때(UTC)', at]], f = (v.files && v.files[0]) || { name: CT_FILE, size: 54485 };
+    var sz = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(f.size / 1024)) + 'KB';
+    g.innerHTML = '<div class="g-top"><div class="g-hb"><i></i></div><div class="g-lg"><i>' + GM_SVG + '</i>Gmail</div><div class="g-sr"><b></b>메일 검색</div><div class="g-av0">한</div></div>'
+      + '<div class="g-nav"><div class="g-cp">' + ctIc('M4 20l1-5L16 4l4 4L9 19z') + '편지쓰기</div><p class="g-sel">' + ctIc('M3 13h5l2 3h4l2-3h5M3 13l3-8h12l3 8v6H3z') + '받은편지함<span>1</span></p><p>' + ctIc('M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z') + '별표편지함</p><p>' + ctIc('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2') + '다시 알림</p><p>' + ctIc('M3 20l18-8L3 4l2 8-2 8zM5 12h8') + '보낸편지함</p><p>' + ctIc('M6 3h8l5 5v13H6zM14 3v5h5') + '임시보관함</p></div>'
+      + '<div class="g-main"><div class="g-tb"><i class="g-bk"></i>' + ctIc('M3 5h18v4H3zM5 9v10h14V9M10 13h4') + ctIc('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13') + ctIc('M3 6h18v12H3zM3 6l9 7 9-7') + '</div><div class="g-rd"><div class="g-sj">' + ctEsc(sub) + '<span>받은편지함</span></div>'
+      + '<div class="g-fr"><div class="g-av">o</div><div class="g-fn">onboarding <small>&lt;onboarding@resend.dev&gt;</small><div>나에게</div></div><div class="g-tm">' + (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + mm + ' (0분 전)</div></div>'
+      + '<div class="g-bd"><table>' + rows.map(function (r) { return '<tr><td>' + ctEsc(r[0]) + '</td><td>' + ctEsc(r[1]) + '</td></tr>'; }).join('') + '</table><div class="g-ms">' + ctEsc(v.msg || '(내용 없음)') + '</div>'
+      + '<p class="g-at">첨부(메일에 붙였어요 · 링크는 14일)</p><ul><li><a>' + ctEsc(f.name) + '</a> · ' + sz + '</li></ul></div>'
+      + '<div class="g-ac">첨부파일 1개<div class="g-card"><div class="g-pv"></div><div class="g-nm"><i>PDF</i>' + ctEsc(f.name) + '</div></div></div></div></div>';
+    document.body.appendChild(g); void g.offsetWidth; g.classList.add('on');
+  }
+  function tourC() {
+    var id = ++tourId, d = D(), w = W(); if (!d || !w) return;
+    var cf = d.getElementById('cf'); if (!cf) return;
+    var wglide = function (y, ms) { var y0 = w.scrollY, y1 = Math.max(0, Math.min(y, d.documentElement.scrollHeight - w.innerHeight)), t0 = 0;   // 사이트가 쿼크 모드라 창 스크롤로(HPP3)
+      return new Promise(function (res, rej) { if (Math.abs(y1 - y0) < 2) return res(); (function f(now) { if (id !== tourId) return rej('stop'); if (!t0) t0 = now; var k = Math.min(1, (now - t0) / ms); w.scrollTo(0, y0 + (y1 - y0) * ease(k)); if (k < 1) w.requestAnimationFrame(f); else res(); })(w.performance.now()); }); };
+    var yDoc = function (el) { return el.getBoundingClientRect().top + w.scrollY; };
+    var sendB = function () { return cf.querySelector('button[type=submit]') || cf.querySelector('.cx-send'); };
+    var type = function (I, s, cps) { I.focus({ preventScroll: true }); return typeIn(I, s, cps); };
+    var ttl = [].filter.call(d.querySelectorAll('#contact h1, #contact h2, #contact h3'), function (h) { return h.offsetParent; })[0];
+    CT_SENT = null; ctOff(); ctPdf();
+    wait(700, id)
+      .then(function () { return wglide(ttl ? yDoc(ttl) - 66 : yDoc(cf) - 160, 1000); })                      // 1. 연락 창 제목이 보이게 조금 올림
+      .then(function () { return wait(200, id); })
+      .then(function () { return type(d.getElementById('cf-name'), CT_NAME, 18); })                                   // 2. 이름 · 소속, 메일 타이핑
+      .then(function () { return wait(300, id); })
+      .then(function () { return type(d.getElementById('cf-mail'), CT_MAIL, 26); })
+      .then(function () { return wait(350, id); })
+      .then(function () { var b = cf.querySelector('.cx-pkb'); if (b) b.click(); return wait(650, id); })            // 3. 연락 목적 드롭다운 → 채용 · 면접
+      .then(function () { var li = [].filter.call(cf.querySelectorAll('.cx-pkl li'), function (l) { return /채용/.test(l.textContent); })[0]; if (li) li.click(); return wait(500, id); })
+      .then(function () { var b = cf.querySelector('.cx-draft'); if (b) b.click(); return wait(300, id); })            // 4. 허기에게 초안 부탁하기
+      .then(function () { return until(function () { var b = cf.querySelector('.cx-draft'); return b && !b.classList.contains('cx-busy'); }, id, 8000); })
+      .then(function () { return wait(350, id); })
+      .then(function () { var s = sendB(); return s ? wglide(yDoc(s) + s.offsetHeight + 70 - w.innerHeight, 750) : null; })   // 첨부 줄이 늘어날 만큼 보내기가 보이게
+      .then(function () { return wait(200, id); })
+      .then(function () { return ctPdf(); })
+      .then(function (buf) { try { w.__cxFiles([new w.File([buf], CT_FILE, { type: 'application/pdf' })]); } catch (e) {} return wait(650, id); })   // 5. 더미 PDF 첨부(사이트 첨부 기능 그대로)
+      .then(function () { var s = sendB(); if (s) s.click(); return until(function () { return CT_SENT; }, id, 8000); })   // 6. 보내기(가로채서 성공 답)
+      .then(function () { return wait(1500, id); })
+      .then(function () { var v = CT_SENT || { name: CT_NAME, mail: CT_MAIL, purpose: '채용 · 면접', msg: '' }, sub = '[포트폴리오 연락] ' + v.purpose + ' · ' + v.name;
+        ctNotify(sub, v.msg); return wait(1700, id).then(function () { return [sub, v]; }); })                         // 7. 맥 오른쪽 위 Gmail 알림
+      .then(function (x) { var n = document.getElementById('un-nt'); if (n) n.classList.add('dn'); return wait(170, id).then(function () { if (n) n.classList.remove('dn'); return x; }); })
+      .then(function (x) { ctGmail(x[0], x[1], new Date().toISOString()); setTimeout(function () { var n = document.getElementById('un-nt'); if (n) n.classList.add('gone'); }, 200); })   // 8. 눌러서 지메일에서 채용 연락 보기
+      .catch(function () {});
+  }
+  window.HG_UNION_NEXT4 = function () { tourC(); };   // 12-17 HPP3 흐름 끝(맨 아래 빈 연락 창)에서 부르는 자리
+
   /* 12-10 사용자 "https://hangnar.github.io/hjm-presentation/ 이 링크를 영상화해서 보여줄 건데 일단 뺄 거 다 뺄 거라서 넣어만 줘":
      '포트폴리오 설명' 버튼을 누르면 발표 웹(같은 저장소 첫 화면)을 화면 가득 옅게 띄움(나중에 영상으로 바꿀 자리). Esc = 포트폴리오로 돌아옴 */
   var PT = document.getElementById('pt'), PT_SRC = './';
@@ -388,7 +477,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   function ptClose() { PT.classList.remove('on'); try { F.focus(); F.contentWindow.focus(); } catch (e) {} }
   PT.addEventListener('load', function () { try { PT.contentWindow.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); ptClose(); } }, true); } catch (e) {} });   // 발표 웹이 키를 먼저 막아도 받게 창 단계(capture)에서
 
-  function restart() { clear(); tourId++; ptClose(); run = false; langKo(); step = 0; QS.forEach(function (q) { try { q.au.pause(); } catch (e) {} }); cancelAnimationFrame(raf); F.src = '/portfolio/v9/?r=' + Date.now(); }
+  function restart() { clear(); tourId++; ptClose(); ctOff(); run = false; langKo(); step = 0; QS.forEach(function (q) { try { q.au.pause(); } catch (e) {} }); cancelAnimationFrame(raf); F.src = '/portfolio/v9/?r=' + Date.now(); }
 
   function key(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -400,6 +489,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     else if (k === 'n' || k === 'ㅜ') { e.preventDefault(); tourId++; voiced(1); }   // 12-17 두 번째 질문 바로
     else if (k === 'l' || k === 'ㅣ') { e.preventDefault(); tourId++; voiced(2); }   // 12-17 대표 프로젝트(코레일톡) 바로
     else if (k === 'b' || k === 'ㅠ') { e.preventDefault(); tourId++; voiced(3); }   // 12-17 이력서 바로
+    else if (k === 'c' || k === 'ㅊ') { e.preventDefault(); clear(); ctOff(); var sd = D(), sw = W(); if (sd && sw) sw.scrollTo(0, sd.documentElement.scrollHeight); tourC(); }   // 12-17 HG-UNCT 연락 창 장면 바로(맨 아래에서 시작)
     else if (k === 'escape' && PT.classList.contains('on')) { e.preventDefault(); ptClose(); }
   }
   document.addEventListener('keydown', key);
@@ -480,6 +570,12 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (!w || w.__hgFixed || !w.fetch) return; w.__hgFixed = true;
     var orig = w.fetch;
     w.fetch = function (u, o) {
+      var cu = String(u && u.url || u);
+      if (/workers\.dev\/contact/.test(cu)) {   // 12-17 HG-UNCT: 연락 창 보내기는 서버로 안 보냄(실제 메일 · 카톡 알림 안 감). 사이트가 받는 답 모양 그대로
+        var cj = /op=start/.test(cu) ? { id: 'demo.sig', gran: 8388608 } : /op=put/.test(cu) ? { key: 'c/demo/recruit.pdf', m: 'demo' } : { ok: true };
+        if (!/op=/.test(cu)) try { CT_SENT = JSON.parse(o.body); } catch (e) {}
+        return new w.Promise(function (r) { setTimeout(function () { r(new w.Response(JSON.stringify(cj), { status: 200, headers: { 'content-type': 'application/json' } })); }, /op=/.test(cu) ? 60 : 350); });
+      }
       try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQH(JSON.parse(o.body).q)) return fixedAnswer(w, 7); } catch (e) {}
       try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ2(JSON.parse(o.body).q)) return fixedAnswer(w, true); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ3(JSON.parse(o.body).q)) return fixedAnswer(w, 3); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ4(JSON.parse(o.body).q)) return fixedAnswer(w, 4); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQL(JSON.parse(o.body).q)) return fixedAnswer(w, 6); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQP(JSON.parse(o.body).q)) return fixedAnswer(w, 5); } catch (e) {}
       return orig.apply(this, arguments);
