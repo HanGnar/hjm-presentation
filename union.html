@@ -167,11 +167,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
         .then(function () { var m = pf.querySelector('.hs-cv-more'); if (m && m.getAttribute('aria-expanded') !== 'true') m.click(); return wait(800, id); })   // 2. 이력서 전체 보기
         .then(function () { var pn = pf.querySelector('.hs-pf-pn'); return glide(sc, yOf(pn, sc) + pn.offsetHeight - sc.clientHeight + 90, 3200, id); })   // 이력서 끝까지 천천히
         .then(function () { return wait(900, id); })
-        .then(function () { return glide(sc, yOf(bd, sc) - 150, 1400, id); })                       // 3. 탭으로 돌아옴
-        .then(function () { return wait(500, id); })
-        .then(function () { var b = [].find.call(pf.querySelectorAll('.hs-sg button'), function (x) { return x.textContent.trim() === '자기소개서'; }); if (b) b.click(); return wait(1300, id); })
-        .then(function () { var h = pf.querySelector('.hs-cl .hs-cv-h'); if (h && h.getAttribute('aria-expanded') !== 'true') h.click(); return wait(1100, id); })   // 4. 01 하나만 펼침
-        .then(function () { return glide(sc, sc.scrollHeight, 2800, id); })                         // 5. 맨 아래로
+        .then(function () { return glide(sc, sc.scrollHeight, 1600, id); })                         // 3. 위로 올리지 않고 그대로 맨 아래로(12-17 사용자 "위로 올리지 말고 내려가면 그대로 냅두고 설명 끝나면 다음질문 자동으로")
         .then(function () { return wait(1800, id); })
         .then(function () { voiced(1); })                                                             // 6. 두 번째 질문(12-17)
         .catch(function () {});
