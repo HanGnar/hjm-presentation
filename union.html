@@ -289,6 +289,15 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
 
   /* 12-17 대표 프로젝트(HPP2, 맨 끝): 답의 코레일톡 카드를 누름 → 상세가 뜨면 위 허기 버튼으로 오른쪽 대화 창 → '화면 물어보기'(사이트 기능) →
      허기 답(고정) → 'AI 설명'(사이트 기능: 허기가 화면으로 나와 단계마다 짚으며 설명). 사용자 "이력서 자소서 hi까지 하고 저 20초 짜리 나오는거고 코레일톡으로 하자" */
+  function korailTidy(id) {   // 12-17 HPP5 검수: 상세 iframe에 남은 시트 검토 도구(글자 기준 · 기준 보기)가 잠깐 보임 → 발표 화면에서만 숨김(뜨자마자)
+    var t0 = Date.now();
+    (function f() { if (id !== tourId || Date.now() - t0 > 8000) return; var d = D(), fr = d && d.querySelector('#detail iframe.kframe'), cd = null; try { cd = fr && fr.contentDocument; } catch (e) {}
+      if (cd && (cd.head || cd.body) && !cd.getElementById('un-tidy')) { var s = cd.createElement('style'); s.id = 'un-tidy'; s.textContent = '.ctl{display:none!important}'; (cd.head || cd.body).appendChild(s); }
+      at(30, f); })();
+  }
+  function korailPre() {   // 12-17 HPP5 검수 '상세로 넘어갈 때 흰 화면 0.5초': 대표 답이 나오는 동안 코레일톡 상세 페이지를 미리 받아 둠(같은 주소)
+    try { var w = W(), v = w.KOR_V, m; if (v == null) { [].some.call(w.document.scripts, function (s) { m = /KOR_V\s*=\s*'([^']+)'/.exec(s.textContent); return !!m; }); v = m && m[1]; } if (!v) return; var l = w.document.createElement('link'); l.rel = 'prefetch'; l.href = 'design/case_files/korail.html?v=' + v; w.document.head.appendChild(l); w.fetch(l.href).catch(function () {}); } catch (e) {}
+  }
   function korailWin() { var d = D(), f = d && d.querySelector('#detail iframe.kframe'); try { var w = f && f.contentWindow; return w && w.document && w.document.readyState === 'complete' && w.document.getElementById('d-title') ? w : null; } catch (e) { return null; } }
   function lotteWin() { var d = D(), f = d && d.querySelector('#detail iframe.lframe'); try { var w = f && f.contentWindow; return w && w.DECK && w.DECK.scenes ? w : null; } catch (e) { return null; } }
   function deckTo(id) {
@@ -305,16 +314,16 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     return new Promise(function (res, rej) { (function f() { if (id !== tourId) return rej('stop'); var v = null; try { v = test(); } catch (e) {} if (v) return res(v); if (Date.now() - t0 > (lim || 15000)) return res(null); at(120, f); })(); });
   }
   function tourP() {
-    var id = ++tourId, d = D(), ans = null;
+    var id = ++tourId, d = D(), ans = null; korailPre();
     until(function () { var a = d.querySelectorAll('.thread .ans'), x = a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('대표 프로젝트') > -1 && x.querySelector('.nextq button') ? x : null; }, id, 20000)
       .then(function (a) { ans = a; if (!a) throw 'stop'; return glide(a.closest('.thread'), a.closest('.thread').scrollHeight, 500, id); })
       .then(function () { return wait(500, id); })
-      .then(function () { var c = ans.querySelector('[data-open="korail"]') || [].filter.call(ans.querySelectorAll('button, a'), function (b) { return /코레일톡/.test(b.textContent); })[0]; if (c) c.click(); return until(korailWin, id, 15000); })   // 코레일톡 카드
+      .then(function () { var c = ans.querySelector('[data-open="korail"]') || [].filter.call(ans.querySelectorAll('button, a'), function (b) { return /코레일톡/.test(b.textContent); })[0]; if (c) c.click(); korailTidy(id); return until(korailWin, id, 15000); })   // 코레일톡 카드
       .then(function () { return wait(1000, id); })
       .then(function () { var g = d.getElementById('g-ai'); if (g) g.click(); return until(function () { var h = d.getElementById('hgb'), b = h && h.classList.contains('on') && h.querySelector('.hgb-see'); return b && !b.hidden ? b : null; }, id, 6000); })
-      .then(function (b) { if (!b) throw 'stop'; return wait(600, id).then(function () { b.click(); }); })   // 화면 물어보기
+      .then(function (b) { if (!b) throw 'stop'; return wait(500, id).then(function () { try { var S = W().HG_SEE; if (S && !S.__un) { S.__un = 1; S.grab = function () { return null; }; } } catch (e) {} b.click(); }); })   // 화면 물어보기(발표는 답이 고정이라 화면 찍기 2.5초를 건너뜀)
       .then(function () { return until(function () { var h = d.getElementById('hgb'), a = h && h.querySelectorAll('.ans'), x = a && a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('6.4초') > -1 && x.querySelector('.nextq button'); }, id, 30000); })
-      .then(function () { return wait(1200, id); })                                                   // 마지막 문장 읽을 시간
+      .then(function () { return wait(900, id); })                                                    // 마지막 문장 읽을 시간
       .then(function () { return until(function () { var b = d.querySelector('#hgb .hgb-tour'); return b && !b.hidden && !b.classList.contains('busy') ? b : null; }, id, 6000); })
       .then(function (b) { if (b) b.click(); })                                                       // AI 설명
       .catch(function () {});
@@ -396,7 +405,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     ev({ p: [] }, 0); ev({ m: MOOD }, 120);
     var done = [];
     t += 450;   // 생각하는 시간(12-17 1분 30초 맞추려 700 → 450)
-    var SL = k === 6, ST = SL ? 5 : 11, marks = [];   // 롯데시네마 설명은 다섯 글자씩 · 문장 사이 짧게 쉼(장이 넘어감)
+    var SL = k === 6 && !!SYNCL, ST = SL ? 5 : 11, marks = [];   // 장을 넘기는 설명일 때만 다섯 글자씩(코레일톡 화면 답은 평소 속도, 12-17 HPP5 검수 '상세 첫 화면 6.7초 멈춤')
     ANSWER.forEach(function (a, ai) {
       if (SL && ai) t += 380;
       marks.push(t);
