@@ -352,7 +352,9 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     function tab(t) { var b = [].filter.call(d.querySelectorAll('#projects button'), function (x) { return x.textContent.trim() === t && x.offsetParent; })[0]; if (b) b.click(); }
     wait(500, id)
       .then(function () { var m = d.getElementById('g-menu'); if (m) m.click(); return wait(650, id); })
-      .then(function () { var b = d.querySelector('button[data-scroll="projects"][data-t="all"]'); if (b) b.click(); return wait(1200, id); })   // 프로젝트 전체 보기
+      .then(function () { var b = d.querySelector('button[data-scroll="projects"][data-t="all"]'); if (b) b.click();
+        [].forEach.call(d.querySelectorAll('#projects img'), function (im) { try { im.loading = 'eager'; im.decode().catch(function () {}); } catch (e) {} });   // 12-17 숨은 분류 카드 그림도 미리 받음(누를 때 빈 회색 카드 오류)
+        return wait(1200, id); })   // 프로젝트 전체 보기
       .then(function () { return until(function () { var g = d.getElementById('g-ai'); return g && g.offsetParent ? g : null; }, id, 4000); })
       .then(function (g) { if (g) g.click(); return until(function () { var h = d.getElementById('hgb'); return h && h.classList.contains('on') ? h : null; }, id, 4000); })
       .then(function () { return wait(450, id); })
@@ -360,10 +362,10 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       .then(function () { return wait(250, id); })
       .then(function () { send(); return until(function () { var h = d.getElementById('hgb'), a = h && h.querySelectorAll('.ans'), x = a && a.length ? a[a.length - 1] : null; return x && x.textContent.indexOf('플로레터') > -1 && x.querySelector('.nextq button'); }, id, 15000); })
       .then(function () { return wait(700, id); })
-      .then(function () { tab('대표'); return wait(600, id); })
-      .then(function () { tab('협업'); return wait(600, id); })
-      .then(function () { tab('기획'); return wait(600, id); })
-      .then(function () { tab('화면 설계'); return wait(650, id); })
+      .then(function () { tab('대표'); return wait(1400, id); })   // 12-17 사용자 "버튼 너무 빠르게 넘어가고": 0.6초 → 1.4초
+      .then(function () { tab('협업'); return wait(1400, id); })
+      .then(function () { tab('기획'); return wait(1400, id); })
+      .then(function () { tab('화면 설계'); return wait(1500, id); })
       .then(function () { tab('AI'); return wait(2600, id); })                                         // AI는 조금 더 오래(영상 카드 재생)
       .then(function () { var x = d.querySelector('#hgb .hgb-x'); if (x) x.click(); return wait(450, id); })   // 대화 창 닫기
       .then(function () { d.documentElement.style.scrollBehavior = 'auto'; return wglide(Y(d.getElementById('about')) - 70, 1300); })   // 소개 사진
@@ -586,6 +588,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   function hook() {
     var d = D(); if (!d || d.__hgUnion || d.readyState === 'loading' && !d.body) return;
     d.__hgUnion = true; hookFetch(W());
+    try { var fs = d.createElement('style'); fs.id = 'hg-un-nofocus'; fs.textContent = ':focus-visible{outline:none!important}'; (d.head || d.documentElement).appendChild(fs); } catch (e) {}   // 12-17 사용자 "허기버튼 이상한 파란 테두리": 자동으로 누를 때 키보드 초점 테두리가 켜짐 → 이 발표 페이지 안에서만 끔(실제 사이트는 그대로)
     d.addEventListener('keydown', key);
     d.addEventListener('click', function (e) {
       var nb = e.target && e.target.closest && e.target.closest('.nextq button');
