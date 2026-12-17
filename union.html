@@ -196,6 +196,9 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   function vidBox(ans) {
     var bd = ans.querySelector('.body'); if (!bd || bd.querySelector('.hs-vid')) return;
     var d = D(), fg = d.createElement('figure'); fg.className = 'hs-vid';
+    /* 12-17 검수(HPP5): 크게 볼 때 첫 장면이 뜨기 전 검은 판이 0.3초 번쩍임 → 이 발표 페이지 안에서만 크게 보기 판 바탕을 투명하게(흐린 배경 위로 첫 장면이 뜸) + 영상을 미리 받아 둠 */
+    if (!d.getElementById('hg-un-vlb')) { var st = d.createElement('style'); st.id = 'hg-un-vlb'; st.textContent = '.hs-vlb-st,.hs-vlb-v{background:transparent!important}'; d.head.appendChild(st); }
+    try { var pv = d.createElement('video'); pv.muted = true; pv.preload = 'auto'; pv.src = VID2.src; pv.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9px;top:-9px'; d.body.appendChild(pv); pv.load(); } catch (e) {}
     fg.innerHTML = '<button class="hs-vb" type="button" data-hsv="union-q2" data-src="' + VID2.src + '" data-w="' + VID2.w + '" data-h="' + VID2.h + '" data-t="' + VID2.alt + '" aria-label="' + VID2.alt + ' 영상 크게 보기">'
       + '<img src="' + VID2.poster + '" alt=""><span class="hs-vb-play hs-glass" aria-hidden="true"><span class="ms">play_arrow</span></span>'
       + '<span class="hs-vb-dur hs-glass" aria-hidden="true">' + VID2.dur + '</span></button>';
@@ -235,6 +238,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   /* 12-17 세 번째 답(이력서 · 자기소개서 PDF 두 개) 뒤: 맨 아래로 → 이력서 열어 보기(미리보기) → 미리보기 안을 천천히 내림 → 받기. 받은 뒤 미리보기는 열어 둠 */
   function tour3() {
     var id = ++tourId, tries = 0;
+    try { var fw = W(); ['files/hanjungmin_resume.pdf', 'files/hanjungmin_resume_en.pdf'].forEach(function (u) { fw.fetch(u).catch(function () {}); }); } catch (e) {}   // 12-17 검수: 미리보기 빈 종이 1초 → PDF를 미리 받아 둠
     (function ready() {
       if (id !== tourId) return;
       var d = D(), a = d && d.querySelectorAll('.thread .ans'), ans = a && a.length ? a[a.length - 1] : null;
