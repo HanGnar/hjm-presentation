@@ -184,8 +184,13 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     return new Promise(function (res, rej) {
       var d = D(), ok = false, go = function () { if (ok) return; ok = true; id === tourId ? res() : rej('stop'); };
       var m = /^(\d+):(\d\d)$/.exec(VID2.dur), lim = (m ? (+m[1] * 60 + +m[2]) : 10) * 1000 + 4000;
-      (function hook(k) { var v = d.querySelector('.hs-vlb-v'); if (v) v.addEventListener('ended', go, { once: true }); else if (k < 30) setTimeout(function () { hook(k + 1); }, 100); })(0);
-      at(lim, go);
+      /* 12-17 ended 이벤트를 놓쳐 영상 길이 + 4초 대비 타이머로 넘어가던 것(멈춘 구간 4초) → 0.25초마다 재생 위치를 직접 봄 */
+      var seen = false;
+      (function poll() { if (ok) return; var v = d.querySelector('.hs-vlb-v');
+        if (v && v.currentTime > .5) seen = true;
+        if (v && seen && (v.ended || (v.duration > 0 && v.currentTime >= v.duration - .2))) return go();
+        at(250, poll); })();
+      at(lim + 4000, go);
     });
   }
   function vidBox(ans) {
