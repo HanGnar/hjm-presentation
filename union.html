@@ -177,7 +177,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
 
   /* 12-17 사용자 "답변 밑에 영상 시트 나오게 하고 클릭하게 해줘 영상은 이따 줄게": 두 번째 답 글 아래에 사이트와 같은 영상 상자(.hs-vid)를 넣고,
      맨 아래로 내려간 뒤 저절로 눌러 사이트의 크게 보기로 재생. 영상은 vid/q2.mp4 · 그림 vid/q2.jpg만 바꾸면 됨(지금은 임시 '영상 자리'), 길이 · 크기는 VID2 */
-  var VID2 = { src: '/hjm-presentation/vid/q2.mp4?v=1217', poster: '/hjm-presentation/vid/q2.jpg?v=1217', w: 1920, h: 1080, dur: '0:05', alt: '헝그리한정민 포트폴리오' };
+  var VID2 = { src: '/hjm-presentation/vid/q2.mp4?v=1217b', poster: '/hjm-presentation/vid/q2.jpg?v=1217b', w: 1920, h: 1080, dur: '0:34', alt: '방문 기록 · 답 개선' };   // 12-17 HPP2가 만든 방문 기록 인터랙션 영상(33.9초)
   function vidEnd(id) {   // 크게 보기 영상이 끝나면(못 잡으면 영상 길이 + 4초 뒤) 다음으로
     return new Promise(function (res, rej) {
       var d = D(), ok = false, go = function () { if (ok) return; ok = true; id === tourId ? res() : rej('stop'); };
