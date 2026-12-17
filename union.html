@@ -23,12 +23,13 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
      질문 목소리는 구글 Gemini TTS(Kore)로 미리 만든 소리 파일. wt = 낱말이 소리에서 시작하는 시각(초), end = 말 끝. 첫 질문 답 · 화면 조작이 끝나면 두 번째 질문이 이어짐 */
   var QS = [
     { line: '한정민은 어떤 사람이야?', src: 'snd/ask.m4a?v=1217', wt: [0, .86, 1.28], end: 2.12 },
-    { line: '이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?', src: 'snd/ask2.m4a?v=1217', wt: [0, .22, 1.35, 1.67, 2.63, 2.99, 3.59], end: 4.05 }
+    { line: '이 포트폴리오는 왜 LLM이고 무슨 차별성이 있어?', src: 'snd/ask2.m4a?v=1217', wt: [0, .22, 1.35, 1.67, 2.63, 2.99, 3.59], end: 4.05 },
+    { line: '이력서랑 자기소개서 줘', src: 'snd/ask3.m4a?v=1217', wt: [0, .8, 1.8], end: 2.25 }   // 12-17 사용자 "영상 꺼지면 자동으로 X 눌러서 영상 닫고 이력서 자소서 달라고 해주면 이력서 주는 거 해주고 이력서 미리보기 눌렀다가 다운로드 하는 것 까지"
   ];
   QS.forEach(function (q) { q.au = new Audio(q.src); q.au.preload = 'auto'; });
   var step = 0, cur = QS[0], LINE = cur.line, AU = cur.au, WT = cur.wt, END = cur.end, ac = null, an = null, buf = null;
   function pick(n) { cur = QS[n]; LINE = cur.line; AU = cur.au; WT = cur.wt; END = cur.end; step = n + 1; }
-  function after(n) { if (n === 0) tour(); else tour2(); }
+  function after(n) { if (n === 0) tour(); else if (n === 1) tour2(); else tour3(); }
   var run = false, T = [];
 
   function W() { try { return F.contentWindow; } catch (e) { return null; } }
@@ -177,6 +178,14 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   /* 12-17 사용자 "답변 밑에 영상 시트 나오게 하고 클릭하게 해줘 영상은 이따 줄게": 두 번째 답 글 아래에 사이트와 같은 영상 상자(.hs-vid)를 넣고,
      맨 아래로 내려간 뒤 저절로 눌러 사이트의 크게 보기로 재생. 영상은 vid/q2.mp4 · 그림 vid/q2.jpg만 바꾸면 됨(지금은 임시 '영상 자리'), 길이 · 크기는 VID2 */
   var VID2 = { src: '/hjm-presentation/vid/q2.mp4?v=1217', poster: '/hjm-presentation/vid/q2.jpg?v=1217', w: 1920, h: 1080, dur: '0:05', alt: '헝그리한정민 포트폴리오' };
+  function vidEnd(id) {   // 크게 보기 영상이 끝나면(못 잡으면 영상 길이 + 4초 뒤) 다음으로
+    return new Promise(function (res, rej) {
+      var d = D(), ok = false, go = function () { if (ok) return; ok = true; id === tourId ? res() : rej('stop'); };
+      var m = /^(\d+):(\d\d)$/.exec(VID2.dur), lim = (m ? (+m[1] * 60 + +m[2]) : 10) * 1000 + 4000;
+      (function hook(k) { var v = d.querySelector('.hs-vlb-v'); if (v) v.addEventListener('ended', go, { once: true }); else if (k < 30) setTimeout(function () { hook(k + 1); }, 100); })(0);
+      at(lim, go);
+    });
+  }
   function vidBox(ans) {
     var bd = ans.querySelector('.body'); if (!bd || bd.querySelector('.hs-vid')) return;
     var d = D(), fg = d.createElement('figure'); fg.className = 'hs-vid';
@@ -197,7 +206,29 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       vidBox(ans);
       wait(700, id).then(function () { return glide(sc, sc.scrollHeight, 1400, id); })
         .then(function () { return wait(1500, id); })
-        .then(function () { var v = ans.querySelector('.hs-vid .hs-vb'); if (v) v.click(); })   // 영상 크게 보기(사이트 기능 그대로)
+        .then(function () { var v = ans.querySelector('.hs-vid .hs-vb'); if (v) v.click(); return vidEnd(id); })   // 영상 크게 보기(사이트 기능 그대로) → 끝날 때까지
+        .then(function () { return wait(700, id); })
+        .then(function () { var x = D().querySelector('.hs-vlb-x'); if (x) x.click(); return wait(1600, id); })   // X로 닫음
+        .then(function () { voiced(2); })                                                             // 세 번째 질문
+        .catch(function () {});
+    })();
+  }
+
+  /* 12-17 세 번째 답(이력서 · 자기소개서 PDF 두 개) 뒤: 맨 아래로 → 이력서 열어 보기(미리보기) → 미리보기 안을 천천히 내림 → 받기. 받은 뒤 미리보기는 열어 둠 */
+  function tour3() {
+    var id = ++tourId, tries = 0;
+    (function ready() {
+      if (id !== tourId) return;
+      var d = D(), a = d && d.querySelectorAll('.thread .ans'), ans = a && a.length ? a[a.length - 1] : null;
+      if (!(ans && ans.querySelector('.hg4d-fo') && ans.querySelector('.nextq button'))) { if (++tries < 150) at(200, ready); return; }
+      var sc = ans.closest('.thread'), stop = function () { tourId++; };
+      d.addEventListener('wheel', stop, { once: true, passive: true });
+      wait(700, id).then(function () { return glide(sc, sc.scrollHeight, 1200, id); })
+        .then(function () { return wait(1200, id); })
+        .then(function () { var f = ans.querySelector('.hg4d-fo'); if (f) f.click(); return wait(1800, id); })   // 이력서 미리보기
+        .then(function () { var v = d.querySelector('.hg4d-fv:not([hidden]) .ui-tv-sc'); return v ? glide(v, v.scrollHeight, 4200, id) : null; })   // 미리보기 안을 끝까지 천천히
+        .then(function () { return wait(900, id); })
+        .then(function () { var b = d.querySelector('.hg4d-fv:not([hidden]) .hg4d-fv-dl'); if (b) b.click(); })   // 받기
         .catch(function () {});
     })();
   }
@@ -222,6 +253,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (k === 'm' || k === 'ㅡ' || k === ' ') { e.preventDefault(); scenario(); }
     else if (k === 'r' || k === 'ㄱ') { e.preventDefault(); restart(); }
     else if (k === 'n' || k === 'ㅜ') { e.preventDefault(); tourId++; voiced(1); }   // 12-17 두 번째 질문 바로
+    else if (k === 'b' || k === 'ㅠ') { e.preventDefault(); tourId++; voiced(2); }   // 12-17 세 번째 질문(이력서) 바로
     else if (k === 'escape' && PT.classList.contains('on')) { e.preventDefault(); ptClose(); }
   }
   document.addEventListener('keydown', key);
@@ -240,10 +272,13 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     { t: '서버를 만들어 실제 사용자에 대한 정보를 수집하고 답변에 대한 기준을 판단하고 한정민 님에게 보고서로 작성해 더 나은 답변을 학습하고 추천합니다.' },
     { t: '그래서 저는 단순히 한정민 님이 입력한 정보만을 주지 않고 제가 스스로 생각하며 한정민 님이 프로젝트에서 어떤 문제를 발견하고 왜 그렇게 결정했는지 관련 자료를 직접 짚어 주며 자유롭게 안내하는 점이 차별점이에요.', cards: ['ai-view'] }
   ];
+  /* 12-17 세 번째 질문 고정 답: 12-17 실제 허기 답 그대로(파일 resume_pair = 사이트가 이력서 · 자기소개서 PDF 두 개를 그림) */
+  var ANSWER3 = [{ t: '한정민 님이 직접 만든 이력서와 자기소개서를 PDF 두 개로 따로 준비했어요. 아래 버튼으로 각각 받을 수 있어요.' }];
+  function isQ3(q) { var k = String(q || '').replace(/\s/g, ''); return /이력서/.test(k) && /(자기소개서|자소서)/.test(k) && /(줘|주세요|받|보내)/.test(k); }
   function isQ2(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /차별/.test(k) && /(LLM|포트폴리오)/i.test(k); }
   function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /한정민/.test(k) && /(소개|어떤사람)/.test(k); }   // 12-17 "한정민은 어떤 사람이야?"도 고정 답
   function fixedAnswer(w, two) {
-    var ANSWER = two ? ANSWER2 : ANS1, MOOD = two ? 'sure' : 'welcome', SHOW = two ? [] : ['profile'];
+    var ANSWER = two === 3 ? ANSWER3 : two ? ANSWER2 : ANS1, MOOD = two ? 'sure' : 'welcome', SHOW = two ? [] : ['profile'], FILE = two === 3 ? { kind: 'resume_pair', name: '한정민_이력서·자기소개서', content: '' } : null;
     var enc = new w.TextEncoder(), evs = [], t = 0;
     function ev(o, ms) { evs.push([t += ms, 'data: ' + JSON.stringify(o) + '\n\n']); }
     ev({ p: [] }, 0); ev({ m: MOOD }, 120);
@@ -256,7 +291,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
       }
       done.push({ form: 'p', text: a.t, mood: MOOD });
     });
-    ev({ a: { mood: MOOD, v: 2, actions: [], next: NEXT, file: null, show: SHOW,
+    ev({ a: { mood: MOOD, v: 2, actions: [], next: NEXT, file: FILE, show: SHOW,
       sentences: ANSWER.map(function (a) { var o = { form: 'p', text: a.t, mood: MOOD }; if (a.cards) o.cards = a.cards; return o; }) } }, 120);
     var stream = new w.ReadableStream({ start: function (c) {
       evs.forEach(function (e) { setTimeout(function () { try { c.enqueue(enc.encode(e[1])); } catch (x) {} }, e[0]); });
@@ -268,7 +303,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     if (!w || w.__hgFixed || !w.fetch) return; w.__hgFixed = true;
     var orig = w.fetch;
     w.fetch = function (u, o) {
-      try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ2(JSON.parse(o.body).q)) return fixedAnswer(w, true); } catch (e) {}
+      try { if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isIntro(JSON.parse(o.body).q)) return fixedAnswer(w); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ2(JSON.parse(o.body).q)) return fixedAnswer(w, true); if (/workers\.dev/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && isQ3(JSON.parse(o.body).q)) return fixedAnswer(w, 3); } catch (e) {}
       return orig.apply(this, arguments);
     };
   }
