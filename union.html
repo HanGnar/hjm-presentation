@@ -5,7 +5,7 @@
      12-10 사용자 "기능 실행보다는 그냥 시나리오대로 해준다고 생각하면 돼, 마이크 켜지고 말하고": 실제 받아쓰기 없이 정해진 문장을 말하는 속도로 보여 줌.
      사이트 코드는 고치지 않는다(같은 출처라 발표 페이지가 검색창에 글을 넣고 보내기만 함).
      발표자 키: M · Space 또는 사이트 마이크 버튼 = 시나리오 시작 · R = 사이트 처음부터(인트로 다시) · '포트폴리오 설명' 버튼 = 발표 웹 · Esc = 돌아옴
-     자연스러운 목소리(유료 TTS)는 구매 뒤 speak()에 연결 예정 -->
+     12-17 질문 목소리 = Gemini TTS(Kore)로 만든 snd/ask.m4a, 소리에 맞춰 글자가 써짐. 소개 답 뒤 발표자가 직접 "발표 시작하겠습니다" -->
 <style>
 html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
 #site{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#FBFBFD}
@@ -19,7 +19,10 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
 (function () {
   'use strict';
   var F = document.getElementById('site');
-  var LINE = '안녕, 헝그리한정민에 대해 소개해줘';
+  var LINE = '한정민은 어떤 사람이야?';   // 12-17 사용자 "유료 자연스러운 TTS로 한정민은 어떤 사람이야? 말로 하면 자동으로 타이핑이 되고 내 소개가 나와"
+  /* 12-17: 질문 목소리는 구글 Gemini TTS(Kore)로 미리 만든 소리 파일(snd/ask.m4a, 2.4초). WT = 낱말이 소리에서 시작하는 시각(초), END = 말 끝 */
+  var AU = new Audio('snd/ask.m4a?v=1217'); AU.preload = 'auto';
+  var WT = [0, .86, 1.28], END = 2.12, ac = null, an = null, buf = null;
   var run = false, T = [];
 
   function W() { try { return F.contentWindow; } catch (e) { return null; } }
@@ -64,8 +67,48 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     raf = requestAnimationFrame(tick);
   }
 
-  /* 시나리오: 마이크 켜짐 → (0.9초) 말하기 시작, 낱말이 받아쓰기처럼 차례로 써짐 → 말 끝 → 테두리 꺼짐 → 보냄 */
-  function scenario() {
+  /* 12-17 목소리 시나리오: 마이크 켜짐 → (0.7초) 질문 목소리 재생 → 소리 크기만큼 파란 빛이 퍼지고, 소리 위치에 맞춰 낱말이 받아쓰기처럼 써짐 → 말 끝 → 보냄.
+     소리를 못 틀면(파일 실패 · 재생 막힘) 아래 typed()로 예전처럼 글만 써짐 */
+  function level() {   // 지금 소리 크기 0~1
+    if (!an) return 0; an.getByteTimeDomainData(buf); var s = 0;
+    for (var i = 0; i < buf.length; i++) { var x = (buf[i] - 128) / 128; s += x * x; }
+    return Math.min(1, Math.sqrt(s / buf.length) * 4.2);
+  }
+  function voiced() {
+    if (run || !input()) return; run = true; clear();
+    try { var w = W(); if (w && w.speechSynthesis) w.speechSynthesis.cancel(); } catch (e) {}
+    if (input().value) fill('');
+    try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); var sN = ac.createMediaElementSource(AU); an = ac.createAnalyser(); an.fftSize = 1024; buf = new Uint8Array(an.fftSize); sN.connect(an); an.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); } catch (e) { an = null; }
+    var g = glow(); if (g) g.classList.add('on'); cancelAnimationFrame(raf); V = 0; t0 = performance.now(); raf = requestAnimationFrame(tick);
+    var words = LINE.split(' '), last = '', done = false, pid = 0;
+    function show() {   // 소리 위치(초)에 맞춰 낱말 안 글자를 차례로
+      var t = AU.currentTime, out = '';
+      for (var i = 0; i < words.length; i++) {
+        if (t < WT[i]) break;
+        var nx = i + 1 < words.length ? WT[i + 1] : END, k = Math.min(1, (t - WT[i]) / Math.max(.2, nx - WT[i] - .08));
+        var n = Math.max(1, Math.ceil(words[i].length * k)); if (n < words[i].length && n % 2 === 0 && n > 1) n--;   // 두세 글자씩 붙음
+        out += (i ? ' ' : '') + words[i].slice(0, n);
+      }
+      if (out !== last) { last = out; fill(out); }
+    }
+    function step() { if (done) return; goal = an ? level() : .35 + .25 * Math.sin(performance.now() / 90); show(); pid = requestAnimationFrame(step); }
+    function finish() {
+      if (done) return; done = true; cancelAnimationFrame(pid); fill(LINE); goal = 0;
+      at(500, function () { var g = glow(); if (g) g.classList.remove('on'); });
+      at(1100, function () { cancelAnimationFrame(raf); var g = glow(); if (g) { g.style.transform = ''; if (g.firstChild) g.firstChild.style.opacity = 0; } send(); run = false; tour(); });
+    }
+    AU.onended = finish;
+    at(700, function () {
+      AU.currentTime = 0;
+      var p = AU.play();
+      if (p && p.then) p.then(function () { step(); }, function () { done = true; run = false; typed(); });
+      else step();
+    });
+  }
+  var scenario = voiced;   // 아래에서 '검색창이 생길 때까지 기다림'으로 감쌈
+
+  /* 시나리오(목소리 없을 때): 마이크 켜짐 → (0.9초) 말하기 시작, 낱말이 받아쓰기처럼 차례로 써짐 → 말 끝 → 테두리 꺼짐 → 보냄 */
+  function typed() {
     if (run || !input()) return; run = true; clear();
     try { var w = W(); if (w && w.speechSynthesis) w.speechSynthesis.cancel(); } catch (e) {}
     if (input().value) fill('');   // 비어 있을 때 input을 보내면 사이트 추천 목록이 열려서, 글이 있을 때만 비움
@@ -156,7 +199,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
     { t: '화면보다 먼저 이유를 고민하며, 직접 사용자 문제를 확인하고 검증하는 기획 방식을 코레일톡 UX 개선 프로젝트에서 가장 잘 보여 드리고 있어요.' }
   ];
   var NEXT = ['포트폴리오 설명'];   // 12-10 사용자 "하단 다음 질문 추천 버튼을 '포트폴리오 설명' 버튼으로": 누르면 발표 웹(아래 PT)을 띄움
-  function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /헝그리한정민/.test(k) && /소개/.test(k); }
+  function isIntro(q) { var k = String(q || '').replace(/[\s,.!?~'"‘’]/g, ''); return /한정민/.test(k) && /(소개|어떤사람)/.test(k); }   // 12-17 "한정민은 어떤 사람이야?"도 고정 답
   function fixedAnswer(w) {
     var enc = new w.TextEncoder(), evs = [], t = 0;
     function ev(o, ms) { evs.push([t += ms, 'data: ' + JSON.stringify(o) + '\n\n']); }
@@ -202,7 +245,7 @@ html,body{margin:0;height:100%;background:#FBFBFD;overflow:hidden}
   setInterval(hook, 250); F.addEventListener('load', hook);
   /* 사이트 쪽 검색창이 아직 없으면 생길 때 바로 시작 */
   var want = 0;
-  var _sc = scenario; scenario = function () { if (input()) return _sc(); clearInterval(want); want = setInterval(function () { if (input()) { clearInterval(want); _sc(); } }, 200); };
+  var _sc = voiced; scenario = function () { if (input()) return _sc(); clearInterval(want); want = setInterval(function () { if (input()) { clearInterval(want); _sc(); } }, 200); };
 
   /* 유료 TTS 연결 자리(구매 뒤): 허기 답을 자연스러운 목소리로 읽음. 지금은 쓰지 않음 */
   window.HG_UNION = { play: function () { scenario(); }, restart: restart };
